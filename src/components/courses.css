@@ -1,6 +1,6 @@
 /* ==========================================================================
    Graphia AI - Original Architectural Instrument Layout Styles
-   Warm Carbon (#0D0E0D) / Basalt (#151715) / Signal Vermilion (#E05A33) / Warm Brass (#E8B84B)
+   Deep Signal Blue (#3D6FE8) / Navy Carbon (#0A0E17) / Champagne Gold (#E6D2A8) / Mint-Jade (#4FD1B0)
    ========================================================================== */
 
 /* L-shaped optical viewfinder brackets (┌ ┐ └ ┘) */
@@ -580,7 +580,7 @@
   font-family: var(--font-mono);
   font-size: 11.5px;
   letter-spacing: 0.12em;
-  color: #F6DFA4;
+  color: #F0E2C2;
 }
 
 .chapter-band__word {
@@ -934,7 +934,7 @@
   background: linear-gradient(
     115deg,
     transparent 35%,
-    rgba(232, 184, 75, 0.06) 50%,
+    rgba(230, 210, 168, 0.06) 50%,
     transparent 65%
   );
   transform: translateX(-110%);
@@ -1098,7 +1098,7 @@
   --plate-surface: var(--bg-ground);
   --plate-border: var(--hairline-strong);
   --plate-line: var(--hairline-strong);
-  --plate-dot: rgba(232, 184, 75, 0.22);
+  --plate-dot: rgba(230, 210, 168, 0.22);
   --plate-ink: var(--fg-primary);
   --plate-muted: var(--fg-secondary);
   background-color: var(--plate-bg);
@@ -1564,7 +1564,7 @@
 }
 
 .experts .lit b {
-  color: #F6DFA4;
+  color: #F0E2C2;
 }
 
 .experts .off {
@@ -2051,6 +2051,36 @@
 .pm-drawer__body {
   flex: 1 1 auto;
   overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@supports (-moz-appearance: none) {
+  .pm-drawer__body {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--accent-primary) 50%, transparent) transparent;
+  }
+}
+
+.pm-drawer__body::-webkit-scrollbar {
+  width: 12px;
+}
+
+.pm-drawer__body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pm-drawer__body::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--accent-primary) 42%, transparent);
+  border: 3px solid var(--bg-ground);
+  border-radius: 999px;
+}
+
+.pm-drawer__body::-webkit-scrollbar-thumb:hover {
+  background-color: var(--accent-primary);
+}
+
+.pm-drawer__body::-webkit-scrollbar-corner {
+  background: transparent;
 }
 
 .pm-drawer__item {

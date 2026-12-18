@@ -162,7 +162,7 @@ export function CourseHub({
                   />
                 </span>
                 <a href={`#course/${nextLesson.id}`} className="pm-action-bar__cta">
-                  {t.heroStartCta}
+                  <span>{t.heroStartCta}</span>
                 </a>
               </div>
             </div>

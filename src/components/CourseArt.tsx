@@ -29,7 +29,7 @@ function Tokens({ lang }: { lang: Lang }) {
             y="-14"
             fontSize="8.5"
             fontFamily="var(--font-sans)"
-            fill={t.active ? '#F6DFA4' : 'var(--plate-muted)'}
+            fill={t.active ? '#F0E2C2' : 'var(--plate-muted)'}
           >
             {t.label}
           </text>
@@ -238,10 +238,10 @@ function Cache({ lang }: { lang: Lang }) {
         stroke="var(--plate-ink)"
         strokeWidth="1.2"
       />
-      <text x="260" y="83" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-sans)" fill="#0D0E0D">
+      <text x="260" y="83" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-sans)" fill="#0A0E17">
         {lang === 'en' ? 'MLA' : '低秩压缩'}
       </text>
-      <text x="260" y="98" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="#0D0E0D">
+      <text x="260" y="98" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="#0A0E17">
         {lang === 'en' ? '576 DIM' : '576 维'}
       </text>
     </g>

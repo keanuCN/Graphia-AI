@@ -1,37 +1,37 @@
 /* ==========================================================================
    Graphia AI - Original Architectural Instrument Design System
-   Warm Carbon (#0D0E0D) / Basalt (#151715) / Signal Vermilion (#E05A33) / Brass (#E8B84B)
+   Deep Signal Blue (#3D6FE8) / Navy Carbon (#0A0E17) / Champagne Gold (#E6D2A8) / Mint-Jade (#4FD1B0)
    ========================================================================== */
 
 :root {
   /* Core Surfaces */
-  --bg-ground: #0D0E0D;
-  --bg-panel: #151715;
-  --bg-elevated: #1D201D;
-  --bg-chapter: #C94A29;
+  --bg-ground: #0A0E17;
+  --bg-panel: #111726;
+  --bg-elevated: #182034;
+  --bg-chapter: #1F49B8;
 
-  /* Original Signal & Instrument Accents */
-  --accent-primary: #E05A33;      /* Signal Vermilion */
-  --accent-primary-deep: #B83D1D;
-  --accent-secondary: #E8B84B;    /* Warm Brass / Ochre Gold */
-  --accent-tertiary: #52C49B;     /* Instrument Mint-Jade */
-  --accent-pale: #F6DFA4;
+  /* Signal & Instrument Accents */
+  --accent-primary: #3D6FE8;      /* Deep Signal Blue */
+  --accent-primary-deep: #2A52BF;
+  --accent-secondary: #E6D2A8;    /* Champagne Gold */
+  --accent-tertiary: #4FD1B0;     /* Instrument Mint-Jade */
+  --accent-pale: #F0E2C2;
 
-  /* Warm Parchment Foreground Hierarchy */
-  --fg-primary: #F4F1EA;
-  --fg-muted: rgba(244, 241, 234, 0.70);
-  --fg-secondary: rgba(244, 241, 234, 0.45);
-  --fg-dim: rgba(244, 241, 234, 0.22);
+  /* Foreground Hierarchy */
+  --fg-primary: #F2F5FC;
+  --fg-muted: rgba(242, 245, 252, 0.70);
+  --fg-secondary: rgba(242, 245, 252, 0.45);
+  --fg-dim: rgba(242, 245, 252, 0.22);
 
   /* Semantic Telemetry Accents */
-  --signal-pass: #52C49B;
+  --signal-pass: #4FD1B0;
   --signal-fail: #EF6461;
-  --signal-warn: #E8B84B;
+  --signal-warn: #F0B44C;
 
   /* Structural 1px Hairlines */
-  --hairline: rgba(244, 241, 234, 0.12);
-  --hairline-strong: rgba(244, 241, 234, 0.28);
-  --hairline-accent: rgba(232, 184, 75, 0.48);
+  --hairline: rgba(242, 245, 252, 0.12);
+  --hairline-strong: rgba(242, 245, 252, 0.28);
+  --hairline-accent: rgba(230, 210, 168, 0.48);
 
   /* Shape Lock */
   --radius-sharp: 0px;
@@ -61,27 +61,27 @@
 
 /* Warm Monograph Paper Mode (Swiss Editorial Print Light Polarity) */
 .campus.paper {
-  --bg-ground: #F3F0E8;
-  --bg-panel: #E8E3D6;
-  --bg-elevated: #FAF8F3;
-  --bg-chapter: #C24322;
+  --bg-ground: #F2F4F9;
+  --bg-panel: #E5E9F2;
+  --bg-elevated: #FAFBFE;
+  --bg-chapter: #1F49B8;
 
-  --accent-primary: #C94420;
-  --accent-primary-deep: #9E3012;
-  --accent-secondary: #9A6B0E;
+  --accent-primary: #2456C9;
+  --accent-primary-deep: #183E9E;
+  --accent-secondary: #8A6A1F;
   --accent-tertiary: #198763;
-  --accent-pale: #7A5208;
+  --accent-pale: #6B5216;
 
-  --fg-primary: #141413;
-  --fg-muted: rgba(20, 20, 19, 0.70);
-  --fg-secondary: rgba(20, 20, 19, 0.48);
-  --fg-dim: rgba(20, 20, 19, 0.22);
+  --fg-primary: #10141C;
+  --fg-muted: rgba(16, 20, 28, 0.70);
+  --fg-secondary: rgba(16, 20, 28, 0.48);
+  --fg-dim: rgba(16, 20, 28, 0.22);
 
   --signal-pass: #15805C;
   --signal-fail: #C8322F;
   --signal-warn: #A36E0A;
 
-  --hairline: rgba(20, 20, 19, 0.14);
-  --hairline-strong: rgba(20, 20, 19, 0.32);
-  --hairline-accent: rgba(201, 68, 32, 0.45);
+  --hairline: rgba(16, 20, 28, 0.14);
+  --hairline-strong: rgba(16, 20, 28, 0.32);
+  --hairline-accent: rgba(138, 106, 31, 0.45);
 }

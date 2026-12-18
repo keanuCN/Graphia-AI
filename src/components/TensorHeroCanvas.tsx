@@ -108,14 +108,14 @@ function makeSilk(paper: boolean) {
   }));
   const palette = paper
     ? [
-        ['#982414', '#b22509', '#dd5216', '#af220c', '#b54812'],
-        ['#9a4d12', '#d34b12', '#981807', '#b63305', '#a12707'],
-        ['#1a1b1b', '#492c27', '#4a1b12', '#8d2414', '#1a1b1b'],
+        ['#12327A', '#1F4FC0', '#3D6FE0', '#163E96', '#2A5AC8'],
+        ['#1E5A8A', '#3D86D6', '#153C7A', '#2A64B0', '#1B4A8C'],
+        ['#0F1E3C', '#2A4A78', '#1A3560', '#163E96', '#0F1E3C'],
       ]
     : [
-        ['#a9290a', '#ff3506', '#ff4a1a', '#ff2404', '#a31206'],
-        ['#af4312', '#ffb038', '#ffda97', '#ff6924', '#e33505'],
-        ['#dc9779', '#ffd196', '#fff5e0', '#ffeece', '#ff7e44'],
+        ['#143C9E', '#2F6BFF', '#4C86FF', '#1D4FD8', '#122E80'],
+        ['#1F5FA8', '#4FA8FF', '#9BD2FF', '#3C86E8', '#1B4FBF'],
+        ['#E6D2A8', '#F7EED8', '#FFFFFF', '#FBF4E4', '#D8BE8A'],
       ];
 
   // Reuse a soft sprite rather than filtering the full canvas every frame.
@@ -123,10 +123,10 @@ function makeSilk(paper: boolean) {
   ember.width = ember.height = 96;
   const light = ember.getContext('2d')!;
   const glow = light.createRadialGradient(48, 48, 0, 48, 48, 48);
-  glow.addColorStop(0, '#ffdc9e');
-  glow.addColorStop(0.06, '#ffb75886');
-  glow.addColorStop(0.27, '#ff691035');
-  glow.addColorStop(1, '#f6450000');
+  glow.addColorStop(0, '#e6f0ff');
+  glow.addColorStop(0.06, '#8fb8ff86');
+  glow.addColorStop(0.27, '#2f6bff35');
+  glow.addColorStop(1, '#1d4fd800');
   light.fillStyle = glow;
   light.fillRect(0, 0, 96, 96);
 
@@ -158,12 +158,12 @@ function makeSilk(paper: boolean) {
       const cx = p.x + p.dx * 0.35,
         cy = p.y + p.dy * 0.35;
       const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-      glow.addColorStop(0, paper ? '#e184361b' : '#fb48002b');
-      glow.addColorStop(1, '#ea440000');
+      glow.addColorStop(0, paper ? '#3d6fe81b' : '#2f6bff2b');
+      glow.addColorStop(1, '#2f6bff00');
       ctx.fillStyle = glow;
       ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
     }
-    ctx.fillStyle = paper ? '#a4310b' : '#ffaa59';
+    ctx.fillStyle = paper ? '#1f4fc0' : '#9cc4ff';
     for (const p of sky) {
       ctx.globalAlpha = 0.09 + 0.23 * (1 + Math.sin(time * 0.9 + p.a));
       ctx.fillRect(p.x + Math.cos(p.a + time * 0.21) * 28, p.y + Math.sin(p.a + time * 0.36) * 14, p.r, p.r);
@@ -184,7 +184,7 @@ function makeSilk(paper: boolean) {
       if (color === 2 && !thread.fringe) {
         // A moving highlight follows the cloth; only light moves, never the camera.
         const head = (time * 0.134 + thread.v * 1.1) % 1;
-        ctx.strokeStyle = paper ? '#a92609' : '#ffe5ad';
+        ctx.strokeStyle = paper ? '#1a46b0' : '#e6f0ff';
         ctx.lineWidth = 1.1;
         ctx.globalAlpha = 0.68;
         ctx.beginPath();
@@ -200,7 +200,7 @@ function makeSilk(paper: boolean) {
           ctx.drawImage(ember, ax - 35, ay - 35, 70, 70);
         }
       }
-      ctx.fillStyle = paper ? '#9b2a12' : color === 0 ? '#ff7536' : '#ffe6a6';
+      ctx.fillStyle = paper ? '#16409e' : color === 0 ? '#4c86ff' : '#cfe4ff';
       for (const p of thread.dust) {
         const pos = ((p.start + time * thread.speed) % 1) * steps;
         const i = Math.floor(pos),

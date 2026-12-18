@@ -329,8 +329,8 @@ export function PerimeterTraceCanvas({ active }: { active: boolean }) {
         if (Math.hypot(p1.x - p2.x, p1.y - p2.y) < 30) {
           ctx.strokeStyle =
             frac < 0.3
-              ? `rgba(232, 184, 75, ${(0.95 * (1 - frac)).toFixed(3)})`
-              : `rgba(224, 90, 51, ${(0.72 * (1 - frac)).toFixed(3)})`;
+              ? `rgba(230, 210, 168, ${(0.95 * (1 - frac)).toFixed(3)})`
+              : `rgba(61, 111, 232, ${(0.72 * (1 - frac)).toFixed(3)})`;
           ctx.lineWidth = 1.6;
           ctx.beginPath();
           ctx.moveTo(p1.x, p1.y);
@@ -341,11 +341,11 @@ export function PerimeterTraceCanvas({ active }: { active: boolean }) {
 
       // Square precision telemetry head + secondary echo tick
       const head = pointAlongRectPerimeter(phase, w, h);
-      ctx.fillStyle = '#E8B84B';
+      ctx.fillStyle = '#E6D2A8';
       ctx.fillRect(head.x - 2.5, head.y - 2.5, 5, 5);
 
       const echo = pointAlongRectPerimeter(phase - 20, w, h);
-      ctx.fillStyle = '#E05A33';
+      ctx.fillStyle = '#3D6FE8';
       ctx.fillRect(echo.x - 1.5, echo.y - 1.5, 3, 3);
 
       rafId = requestAnimationFrame(render);

@@ -43,8 +43,8 @@ export function HarmonicInterlude({ paper = false, lang = 'zh' }: { paper?: bool
           const p = reducedMotion ? 0.55 : clamp01((viewH - rect.top) / (viewH + rect.height));
           const t = reducedMotion ? 0 : (performance.now() - startClock) * 0.001;
 
-          const bgColor = paper ? '#F3F0E8' : '#0D0E0D';
-          const fgRgb = paper ? '20, 20, 19' : '244, 241, 234';
+          const bgColor = paper ? '#F2F4F9' : '#0A0E17';
+          const fgRgb = paper ? '16, 20, 28' : '242, 245, 252';
 
           ctx.fillStyle = bgColor;
           ctx.fillRect(0, 0, w, h);
@@ -74,9 +74,9 @@ export function HarmonicInterlude({ paper = false, lang = 'zh' }: { paper?: bool
           const waves = [
             { freq: 1.6, amp: 0.28, speed: 0.6, color: `rgba(${fgRgb}, 0.16)`, lw: 1 },
             { freq: 2.8, amp: 0.24, speed: -0.75, color: `rgba(${fgRgb}, 0.26)`, lw: 1 },
-            { freq: 4.1, amp: 0.20, speed: 0.9, color: paper ? 'rgba(154, 107, 14, 0.45)' : 'rgba(232, 184, 75, 0.42)', lw: 1.1 },
+            { freq: 4.1, amp: 0.20, speed: 0.9, color: paper ? 'rgba(138, 106, 31, 0.45)' : 'rgba(230, 210, 168, 0.42)', lw: 1.1 },
             { freq: 5.5, amp: 0.15, speed: -1.1, color: `rgba(${fgRgb}, 0.48)`, lw: 1.1 },
-            { freq: 2.2, amp: 0.31, speed: 0.45, color: paper ? 'rgba(201, 68, 32, 0.85)' : 'rgba(224, 90, 51, 0.88)', lw: 1.5 },
+            { freq: 2.2, amp: 0.31, speed: 0.45, color: paper ? 'rgba(36, 86, 201, 0.85)' : 'rgba(61, 111, 232, 0.88)', lw: 1.5 },
           ];
 
           const phaseShift = (p - 0.5) * 4.5;
@@ -114,11 +114,11 @@ export function HarmonicInterlude({ paper = false, lang = 'zh' }: { paper?: bool
           ctx.strokeRect(-box, -box, box * 2, box * 2);
 
           ctx.rotate(Math.PI / 4 + (p - 0.5) * 0.4);
-          ctx.strokeStyle = '#E05A33';
+          ctx.strokeStyle = '#3D6FE8';
           ctx.lineWidth = 1.4;
           ctx.strokeRect(-14, -14, 28, 28);
 
-          ctx.fillStyle = '#E8B84B';
+          ctx.fillStyle = '#E6D2A8';
           ctx.fillRect(-3, -3, 6, 6);
           ctx.restore();
         }
