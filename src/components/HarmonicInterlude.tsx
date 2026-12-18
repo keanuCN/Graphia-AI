@@ -9,7 +9,7 @@ function clamp01(v: number) {
  * Five phase-shifted frequency waves (evoking RoPE frequencies & attention superposition)
  * converging through a central pivot reticle as the reader scrolls into the full catalog.
  */
-export function HarmonicInterlude({ paper = false }: { paper?: boolean }) {
+export function HarmonicInterlude({ paper = false, lang = 'zh' }: { paper?: boolean; lang?: 'zh' | 'en' }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -137,7 +137,7 @@ export function HarmonicInterlude({ paper = false }: { paper?: boolean }) {
     <section
       className="act-harmonic"
       id="act-harmonic"
-      aria-label="频率与谐波分隔带"
+      aria-label={lang === 'en' ? 'Harmonic phase interlude' : '频率与谐波分隔带'}
     >
       <div className="act-harmonic__pin">
         <canvas ref={canvasRef} className="act-harmonic__canvas" aria-hidden="true" />

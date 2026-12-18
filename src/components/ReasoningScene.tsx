@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { Lang } from '../data/i18n';
 import './reasoning.css';
 
 const candidates = [4, 5, 6].map((answer) => {
@@ -8,7 +9,7 @@ const candidates = [4, 5, 6].map((answer) => {
 const total = candidates.reduce((sum, c) => sum + c.reward, 0);
 const mean = total / candidates.length;
 
-export function ReasoningScene({ step }: { step: number }) {
+export function ReasoningScene({ step, lang = 'zh' }: { step: number; lang?: Lang }) {
   const [first, setFirst] = useState(candidates[0]);
   const [budget, setBudget] = useState(2);
   const order = [first, ...candidates.filter((c) => c !== first)];
@@ -55,7 +56,8 @@ export function ReasoningScene({ step }: { step: number }) {
                 <div key={answer} data-state={status}>
                   {training ? (
                     <div className="rl-node">
-                      <strong>{answer}</strong>奖励 {reward}
+                      <strong>{answer}</strong>
+                      {lang === 'en' ? `Reward ${reward}` : `奖励 ${reward}`}
                       <div className="rl-scale" aria-hidden>
                         <i style={{ width: 50 * Math.abs(delta) + '%' }} />
                       </div>
@@ -69,19 +71,23 @@ export function ReasoningScene({ step }: { step: number }) {
                       type="button"
                       className="rl-node"
                       onClick={() => setFirst(candidate)}
-                      aria-label={`优先验证 ${answer}`}
+                      aria-label={lang === 'en' ? `Verify ${answer} first` : `优先验证 ${answer}`}
                       aria-pressed={candidate === first}
                     >
                       <strong>{answer}</strong>
                       {step === 1 ? (
                         rank === 0 ? (
-                          '优先验证'
+                          lang === 'en' ? 'First Check' : '优先验证'
                         ) : (
-                          '候选'
+                          lang === 'en' ? 'Candidate' : '候选'
                         )
                       ) : (
                         <span key={status} className="rl-result">
-                          {status === 'idle' ? '待验证' : `${result} ${reward ? '=' : '≠'} 17`}
+                          {status === 'idle'
+                            ? lang === 'en'
+                              ? 'Pending'
+                              : '待验证'
+                            : `${result} ${reward ? '=' : '≠'} 17`}
                         </span>
                       )}
                     </button>
@@ -94,26 +100,34 @@ export function ReasoningScene({ step }: { step: number }) {
       )}
       {step === 2 && (
         <label className="rl-budget">
-          验证预算
+          {lang === 'en' ? 'Budget' : '验证预算'}
           <input
             type="range"
             min={1}
             max={candidates.length}
             value={budget}
-            aria-label="验证预算"
+            aria-label={lang === 'en' ? 'Verification budget' : '验证预算'}
             onChange={(e) => setBudget(e.target.valueAsNumber)}
           />
-          {budget} 次
+          {lang === 'en' ? `${budget} checks` : `${budget} 次`}
         </label>
       )}
       <p aria-live="polite">
-        {step === 0 && '哪个数能让等式成立？'}
-        {step === 1 && '点击一个候选，决定先验证哪个数。'}
+        {step === 0 && (lang === 'en' ? 'Which number solves the equation?' : '哪个数能让等式成立？')}
+        {step === 1 &&
+          (lang === 'en' ? 'Click a candidate to choose which branch to verify first.' : '点击一个候选，决定先验证哪个数。')}
         {step === 2 &&
           (match
-            ? `保留 ${match.answer}：3 × ${match.answer} + 2 = 17`
-            : '还没有正确答案，试着增加一次验证。')}
-        {training && `组内平均奖励 = ${total}/${candidates.length}　·　色条表示相对均值的偏差`}
+            ? lang === 'en'
+              ? `Keep ${match.answer}: 3 × ${match.answer} + 2 = 17`
+              : `保留 ${match.answer}：3 × ${match.answer} + 2 = 17`
+            : lang === 'en'
+              ? 'No match yet — try increasing the verification budget.'
+              : '还没有正确答案，试着增加一次验证。')}
+        {training &&
+          (lang === 'en'
+            ? `Group mean reward = ${total}/${candidates.length} · Bars show relative advantage`
+            : `组内平均奖励 = ${total}/${candidates.length}　·　色条表示相对均值的偏差`)}
       </p>
     </div>
   );

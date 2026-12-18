@@ -10,7 +10,8 @@ import {
   Play,
   RotateCcw,
 } from 'lucide-react';
-import { lessons, type Lesson, type LessonId } from '../data/courses';
+import { getLessons, lessons as baseLessons, type Lesson, type LessonId } from '../data/courses';
+import { UI_COPY, type Lang } from '../data/i18n';
 import { CourseArt } from './CourseArt';
 import { HarmonicInterlude } from './HarmonicInterlude';
 import type { ProgressMap } from './IndexDrawer';
@@ -24,8 +25,7 @@ import { Scene } from './Scene';
 import { TensorHeroCanvas } from './TensorHeroCanvas';
 
 const storageKey = 'pm.lessons.v1';
-const all = '全部课程';
-const categories = [all, ...new Set(lessons.map((l) => l.category))];
+const ALL_CATEGORY = '__all__';
 
 const SPREAD_IDS: { id: LessonId; marker: string; slotClass: string; aspect: string }[] = [
   { id: 'generation', marker: '01', slotClass: 'spread-frame-a', aspect: '16 / 10' },
@@ -38,7 +38,7 @@ export function readProgress(): ProgressMap {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
     const valid: ProgressMap = {};
-    for (const { id, steps } of lessons) {
+    for (const { id, steps } of baseLessons) {
       const entry = saved?.[id];
       if (Number.isInteger(entry?.step) && steps[entry.step] && typeof entry.done === 'boolean')
         valid[id] = entry;
@@ -59,21 +59,28 @@ export function saveProgress(progress: ProgressMap): boolean {
 }
 
 export function CourseHub({
+  lang,
   lesson,
   progress,
   setProgress,
   paper,
 }: {
+  lang: Lang;
   lesson?: Lesson;
   progress: ProgressMap;
   setProgress: React.Dispatch<React.SetStateAction<ProgressMap>>;
   paper: boolean;
 }) {
-  const [category, setCategory] = useState(all);
+  const [categoryKey, setCategoryKey] = useState(ALL_CATEGORY);
   const [highlightedSpread, setHighlightedSpread] = useState<number>(-1);
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
   const [bandProgress, setBandProgress] = useState(0.5);
   const bandRef = useRef<HTMLDivElement>(null);
+
+  const t = UI_COPY[lang];
+  const lessons = getLessons(lang);
+  const categories = [ALL_CATEGORY, ...new Set(lessons.map((l) => l.category))];
+  const activeCategory = categories.includes(categoryKey) ? categoryKey : ALL_CATEGORY;
 
   const done = lessons.filter((l) => progress[l.id]?.done).length;
   const nextLesson = lessons.find((l) => !progress[l.id]?.done) ?? lessons[0];
@@ -98,6 +105,7 @@ export function CourseHub({
     return (
       <LabStage
         key={lesson.id}
+        lang={lang}
         lesson={lesson}
         step={current?.step ?? 0}
         move={(step) =>
@@ -122,27 +130,27 @@ export function CourseHub({
 
   return (
     <div className="pm-home">
-      {/* 1. HERO: Warm Carbon 3D Dual-Nested Tensor Lattice + Editorial Typography */}
-      <section className="act-hero" id="act-hero" aria-label="图解大语言模型 · Graphia AI">
+      {/* 1. HERO: Generative Attention Constellation + Editorial Typography */}
+      <section className="act-hero" id="act-hero" aria-label={t.heroTitle}>
         <div className="act-hero__pin">
           <TensorHeroCanvas paper={paper} />
 
           <div className="act-hero__title">
             <div className="act-hero__top-row">
               <div className="act-hero__headline-block">
-                <span className="act-hero__serial">MONOGRAPH // 07 INTERACTIVE LABS</span>
-                <h1 className="act-hero__word">图解大语言模型</h1>
+                <span className="act-hero__serial">{t.heroSerial}</span>
+                <h1 className="act-hero__word">{t.heroTitle}</h1>
               </div>
               <div className="act-hero__kicker">
-                <span className="act-hero__kicker-tag">GRAPHIA AI · MECHANISM STUDIO</span>
-                <p>通过可实时调节参数的交互实验，直观拆解 Token 采样、注意力路由、KV 压缩与强化推理。</p>
+                <span className="act-hero__kicker-tag">{t.heroStudio}</span>
+                <p>{t.heroDesc}</p>
               </div>
             </div>
 
             <div className="act-hero__bottom-row">
               <div className="act-hero__telemetry">
-                <span>AXIS // TENSOR & ATTENTION</span>
-                <span>LATENT // 576—32768 DIM</span>
+                <span>{t.heroAxis}</span>
+                <span>{t.heroLatent}</span>
               </div>
             </div>
           </div>
@@ -151,14 +159,17 @@ export function CourseHub({
             <div className="pm-action-bar">
               <a href="#act-catalog" className="pm-action-bar__title-btn">
                 <span className="pm-action-bar__dot" aria-hidden="true" />
-                <span className="pm-action-bar__title">浏览全部 7 门可交互原理解析实验</span>
+                <span className="pm-action-bar__title">{t.heroBarDesc}</span>
               </a>
               <div className="pm-action-bar__right">
                 <span className="pm-action-bar__metric">
-                  DONE <Odometer value={`${String(done).padStart(2, '0')}/${String(lessons.length).padStart(2, '0')}`} />
+                  {t.heroDonePrefix}{' '}
+                  <Odometer
+                    value={`${String(done).padStart(2, '0')}/${String(lessons.length).padStart(2, '0')}`}
+                  />
                 </span>
                 <a href={`#course/${nextLesson.id}`} className="pm-action-bar__cta">
-                  开始实验 →
+                  {t.heroStartCta}
                 </a>
               </div>
             </div>
@@ -166,12 +177,12 @@ export function CourseHub({
         </div>
       </section>
 
-      {/* 2. CHAPTER TELEMETRY BAND: Signal Vermilion Azimuth Ruler */}
+      {/* 2. CHAPTER TELEMETRY BAND */}
       <div
         ref={bandRef}
         className="chapter-band"
         id="curriculum-band"
-        aria-label="核心架构脉络"
+        aria-label={t.bandTitle}
       >
         <div
           className="chapter-band__ruler"
@@ -189,21 +200,19 @@ export function CourseHub({
           <span>360°</span>
         </div>
         <div className="chapter-band__lockup">
-          <span className="chapter-band__code">SECTION 01</span>
-          <h2 className="chapter-band__word">核心架构脉络</h2>
-          <span className="chapter-band__sub">CORE MECHANISMS</span>
+          <span className="chapter-band__code">{t.bandCode}</span>
+          <h2 className="chapter-band__word">{t.bandTitle}</h2>
+          <span className="chapter-band__sub">{t.bandSub}</span>
         </div>
       </div>
 
-      {/* 3. CORE SEQUENCE: Basalt Asymmetric Editorial Spread */}
-      <section className="act-spread" aria-label="核心学习路径">
+      {/* 3. CORE SEQUENCE: Asymmetric Editorial Spread */}
+      <section className="act-spread" aria-label={t.spreadHeading}>
         <div className="act-spread__inner">
           <aside className="act-spread__manifest">
-            <span className="act-spread__eyebrow">PATHWAY // 01—04</span>
-            <h2 className="act-spread__heading">从生成到架构演进</h2>
-            <p className="act-spread__sub">
-              沿着自回归采样、注意力分配、MoE 稀疏路由与 MLA 潜向量压缩四条主线，建立现代大模型的结构直觉。
-            </p>
+            <span className="act-spread__eyebrow">{t.spreadEyebrow}</span>
+            <h2 className="act-spread__heading">{t.spreadHeading}</h2>
+            <p className="act-spread__sub">{t.spreadSub}</p>
 
             <ul className="act-spread__list">
               {SPREAD_IDS.map((item, idx) => {
@@ -222,7 +231,7 @@ export function CourseHub({
                       <span className="act-spread__row-marker">{item.marker}</span>
                       <span className="act-spread__row-name">{target.title}</span>
                       <span className="act-spread__row-price">
-                        {String(target.steps.length).padStart(2, '0')} 步
+                        {String(target.steps.length).padStart(2, '0')} {t.spreadStepsUnit}
                       </span>
                     </a>
                   </li>
@@ -231,14 +240,14 @@ export function CourseHub({
             </ul>
 
             <div className="act-spread__total-row">
-              <span className="act-spread__total-label">CORE LAB STEPS</span>
+              <span className="act-spread__total-label">{t.spreadTotalLabel}</span>
               <span className="act-spread__total-value">
-                <Odometer value={String(totalSpreadSteps).padStart(2, '0')} /> STEPS
+                <Odometer value={String(totalSpreadSteps).padStart(2, '0')} /> {t.spreadTotalUnit}
               </span>
             </div>
 
             <a href={`#course/${nextLesson.id}`} className="pm-btn-primary act-spread__cta">
-              <span>{done > 0 ? `继续：${nextLesson.title}` : '从第一课开始'}</span>
+              <span>{done > 0 ? t.spreadContinue(nextLesson.title) : t.spreadStartFirst}</span>
               <ArrowRight size={15} />
             </a>
           </aside>
@@ -258,14 +267,17 @@ export function CourseHub({
                   onMouseLeave={() => setHighlightedSpread(-1)}
                 >
                   <div className="spread-card__meta-top">
-                    <span className="spread-card__marker">FIG.{item.marker} // {target.category}</span>
+                    <span className="spread-card__marker">
+                      {t.spreadFigPrefix}
+                      {item.marker} // {target.category}
+                    </span>
                     <span className="spread-card__price">
-                      {progress[target.id]?.done ? '已完成 ✓' : `${target.steps.length} 个步骤`}
+                      {progress[target.id]?.done ? t.spreadDone : t.spreadStepsCount(target.steps.length)}
                     </span>
                   </div>
                   <div className="spread-card__media" style={{ aspectRatio: item.aspect }}>
                     <ViewfinderBrackets variant="subtle" />
-                    <CourseArt index={lessonIdx} />
+                    <CourseArt index={lessonIdx} lang={lang} />
                   </div>
                   <div className="spread-card__caption">
                     <strong>{target.title}</strong>
@@ -279,36 +291,37 @@ export function CourseHub({
       </section>
 
       {/* 4. HARMONIC PHASE-INTERFERENCE INTERLUDE */}
-      <HarmonicInterlude paper={paper} />
+      <HarmonicInterlude paper={paper} lang={lang} />
 
       {/* 5. ALL MODULES: Flush 1px Hairline Catalog Matrix */}
-      <section className="act-catalog" id="act-catalog" aria-label="全部交互课程">
+      <section className="act-catalog" id="act-catalog" aria-label={t.catalogHeading}>
         <div className="act-catalog__header">
           <div>
-            <span className="act-catalog__eyebrow">SECTION 02 // ALL MODULES</span>
-            <h2 className="act-catalog__heading">全部交互实验</h2>
+            <span className="act-catalog__eyebrow">{t.catalogEyebrow}</span>
+            <h2 className="act-catalog__heading">{t.catalogHeading}</h2>
           </div>
 
           <div className="catalog-tools">
-            <div role="group" aria-label="筛选课程" className="categories">
+            <div role="group" aria-label={t.catalogFilterAria} className="categories">
               {categories.map((c) => {
-                const count =
-                  c === all ? lessons.length : lessons.filter((l) => l.category === c).length;
+                const isAll = c === ALL_CATEGORY;
+                const label = isAll ? t.catalogAll : c;
+                const count = isAll ? lessons.length : lessons.filter((l) => l.category === c).length;
                 return (
                   <button
                     key={c}
                     type="button"
-                    aria-pressed={category === c}
-                    onClick={() => setCategory(c)}
+                    aria-pressed={activeCategory === c}
+                    onClick={() => setCategoryKey(c)}
                   >
-                    <span>{c}</span>
+                    <span>{label}</span>
                     <small>{String(count).padStart(2, '0')}</small>
                   </button>
                 );
               })}
             </div>
             <div className="progress-meter">
-              <span>进度</span>
+              <span>{t.catalogProgress}</span>
               <b>
                 <Odometer value={String(done).padStart(2, '0')} /> / {String(lessons.length).padStart(2, '0')}
               </b>
@@ -318,14 +331,14 @@ export function CourseHub({
 
         <div className="act-catalog__grid">
           {lessons.map((l, i) => {
-            if (category !== all && category !== l.category) return null;
+            if (activeCategory !== ALL_CATEGORY && activeCategory !== l.category) return null;
             const state = progress[l.id];
             const isHover = hoveredCard === l.id;
             const statusText = state?.done
-              ? '已完成'
+              ? t.catalogCardDone
               : state?.step
-                ? `第 ${state.step + 1}/${l.steps.length} 步`
-                : `${String(l.steps.length).padStart(2, '0')} STEPS`;
+                ? t.catalogCardStep(state.step + 1, l.steps.length)
+                : t.catalogCardSteps(l.steps.length);
 
             return (
               <a
@@ -336,12 +349,14 @@ export function CourseHub({
                 onMouseLeave={() => setHoveredCard(null)}
               >
                 <div className="catalog-card__media">
-                  <CourseArt index={i} />
+                  <CourseArt index={i} lang={lang} />
                   <div className="catalog-card__overlay-meta">
-                    <span>{String(i + 1).padStart(2, '0')} · {l.category}</span>
+                    <span>
+                      {String(i + 1).padStart(2, '0')} · {l.category}
+                    </span>
                     {state?.done && (
                       <span className="catalog-card__done-pill">
-                        <Check size={11} /> DONE
+                        <Check size={11} /> {t.catalogCardDone}
                       </span>
                     )}
                   </div>
@@ -355,12 +370,12 @@ export function CourseHub({
 
                 <div className="catalog-card__bar">
                   <span className="catalog-card__title">
-                    {state?.done ? '回顾实验' : state?.step ? '继续实验' : '进入实验'}
+                    {state?.done ? t.catalogReview : state?.step ? t.catalogContinue : t.catalogEnter}
                   </span>
                   <div className="catalog-card__action-slot">
                     <span className="catalog-card__price">{statusText}</span>
                     <span className="catalog-card__quick-add" aria-hidden="true">
-                      LAUNCH →
+                      {t.catalogHoverCta}
                     </span>
                   </div>
                 </div>
@@ -376,18 +391,16 @@ export function CourseHub({
           <span className="pm-footer__emblem" aria-hidden="true">
             <PivotMark size={15} />
           </span>
-          <span className="pm-footer__brand">GRAPHIA AI // MECHANISM LAB</span>
+          <span className="pm-footer__brand">{t.footerBrand}</span>
         </div>
         <div className="pm-footer__right">
-          <span className="pm-footer__meta">
-            {String(lessons.length).padStart(2, '0')} INTERACTIVE MODULES
-          </span>
+          <span className="pm-footer__meta">{t.footerModules(lessons.length)}</span>
           <button
             type="button"
             className="pm-footer__top-btn"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
-            <span>TOP</span>
+            <span>{t.footerTop}</span>
             <ArrowUp size={12} />
           </button>
         </div>
@@ -434,10 +447,12 @@ function PlaybackFill({
  * Full-Viewport 60/40 Interactive Lab Stage
  */
 function LabStage({
+  lang,
   lesson,
   step,
   move,
 }: {
+  lang: Lang;
   lesson: Lesson;
   step: number;
   move: (step: number) => void;
@@ -448,7 +463,9 @@ function LabStage({
   const [speed, setSpeed] = useState(1);
   const [reset, setReset] = useState(0);
 
-  const lessonIdx = lessons.indexOf(lesson);
+  const t = UI_COPY[lang];
+  const lessons = getLessons(lang);
+  const lessonIdx = lessons.findIndex((l) => l.id === lesson.id);
   const last = lesson.steps.length - 1;
   const next = lessons[lessonIdx + 1];
 
@@ -496,7 +513,10 @@ function LabStage({
 
   const paddedStep = String(step + 1).padStart(2, '0');
   const paddedLast = String(last + 1).padStart(2, '0');
-  const moduleCode = `LAB_0${lessonIdx + 1} // ${lesson.id.toUpperCase()}`;
+  const moduleCode =
+    lang === 'en'
+      ? `${t.stageLabPrefix}_0${lessonIdx + 1} // ${lesson.id.toUpperCase()}`
+      : `${t.stageLabPrefix} 0${lessonIdx + 1} // ${lesson.category}`;
 
   return (
     <section className="lab-stage" aria-label={lesson.title}>
@@ -508,15 +528,15 @@ function LabStage({
             <div className="lab-stage__hud-strip">
               <span className="lab-stage__tag">
                 <span className={`lab-stage__pulse ${playing ? 'is-live' : ''}`} aria-hidden="true" />
-                {playing ? 'AUTOPLAY' : 'INTERACTIVE BENCH'}
+                {playing ? t.stageAutoplay : t.stageBench}
               </span>
               <span className="lab-stage__counter">
-                STEP <Odometer value={paddedStep} /> / {paddedLast}
+                {t.stageStepLabel} <Odometer value={paddedStep} /> / {paddedLast}
               </span>
             </div>
 
             <div className="stage">
-              <Scene advance={jump} key={reset} id={lesson.id} step={step} />
+              <Scene lang={lang} advance={jump} key={reset} id={lesson.id} step={step} />
             </div>
           </div>
 
@@ -524,7 +544,7 @@ function LabStage({
           <div
             className="lab-stage__steps"
             role="group"
-            aria-label="跳转到课程步骤"
+            aria-label={lang === 'en' ? 'Jump to step' : '跳转到课程步骤'}
             style={{ '--step-count': lesson.steps.length } as React.CSSProperties}
           >
             {lesson.steps.map(([title], i) => {
@@ -535,7 +555,7 @@ function LabStage({
                   key={title}
                   type="button"
                   title={title}
-                  aria-label={`步骤 ${i + 1}: ${title}`}
+                  aria-label={`${t.stageStepLabel} ${i + 1}: ${title}`}
                   aria-current={active ? 'step' : undefined}
                   className={`lab-stage__step-btn ${active ? 'is-active' : ''} ${reached ? 'is-reached' : ''}`}
                   onClick={() => jump(i)}
@@ -567,7 +587,7 @@ function LabStage({
             </div>
             <a href="#courses" className="lab-stage__close">
               <ArrowLeft size={13} />
-              <span>返回目录 [ESC]</span>
+              <span>{t.stageBack}</span>
             </a>
           </div>
 
@@ -579,7 +599,7 @@ function LabStage({
 
             <div className="script" aria-live="polite">
               <div className="script__step-kicker">
-                STEP {paddedStep} — {lesson.steps[step][0]}
+                {t.stageScriptPrefix(paddedStep)} — {lesson.steps[step][0]}
               </div>
               <h2>{lesson.steps[step][0]}</h2>
               <p>{lesson.steps[step][1]}</p>
@@ -588,28 +608,30 @@ function LabStage({
             {/* 2x2 Telemetry Grid */}
             <div className="lab-stage__spec-grid">
               <div className="lab-stage__spec-cell">
-                <span>MODULE</span>
-                <strong>{String(lessonIdx + 1).padStart(2, '0')} / {String(lessons.length).padStart(2, '0')}</strong>
+                <span>{t.specModule}</span>
+                <strong>
+                  {String(lessonIdx + 1).padStart(2, '0')} / {String(lessons.length).padStart(2, '0')}
+                </strong>
               </div>
               <div className="lab-stage__spec-cell">
-                <span>CURRENT STEP</span>
+                <span>{t.specStep}</span>
                 <strong>
                   <Odometer value={paddedStep} /> / {paddedLast}
                 </strong>
               </div>
               <div className="lab-stage__spec-cell">
-                <span>STATUS</span>
-                <strong>{step === last ? '已完成 ✓' : '进行中'}</strong>
+                <span>{t.specStatus}</span>
+                <strong>{step === last ? t.specDone : t.specInProgress}</strong>
               </div>
               <div className="lab-stage__spec-cell">
-                <span>PLAYBACK</span>
-                <strong>{speed}× 速率</strong>
+                <span>{t.specPlayback}</span>
+                <strong>{t.specSpeedUnit(speed)}</strong>
               </div>
             </div>
 
             {/* Step Sequence Manifest */}
             <div className="lab-stage__manifest">
-              <div className="lab-stage__manifest-head">STEP SEQUENCE</div>
+              <div className="lab-stage__manifest-head">{t.manifestHead}</div>
               <ul>
                 {lesson.steps.map(([title], i) => (
                   <li key={title}>
@@ -621,7 +643,7 @@ function LabStage({
                       <span className="lab-stage__manifest-num">{String(i + 1).padStart(2, '0')}</span>
                       <span className="lab-stage__manifest-title">{title}</span>
                       <span className="lab-stage__manifest-state">
-                        {i === step ? 'ACTIVE' : i < step ? '✓' : '—'}
+                        {i === step ? t.manifestActive : i < step ? '✓' : '—'}
                       </span>
                     </button>
                   </li>
@@ -635,8 +657,8 @@ function LabStage({
               <button
                 type="button"
                 className="reset"
-                title="重置实验"
-                aria-label="重置"
+                title={t.ctrlReset}
+                aria-label={t.ctrlReset}
                 onClick={() => {
                   jump(0);
                   setReset((r) => r + 1);
@@ -648,32 +670,32 @@ function LabStage({
                 type="button"
                 disabled={step === 0}
                 onClick={() => jump(step - 1)}
-                aria-label="上一步"
+                aria-label={t.ctrlPrev}
               >
                 <ChevronLeft size={18} />
-                <span>上一步</span>
+                <span>{t.ctrlPrev}</span>
               </button>
               <button
                 type="button"
                 className="play"
                 onClick={toggle}
-                aria-label={playing ? '暂停' : step === last ? '重播' : '播放'}
+                aria-label={playing ? t.ctrlPause : step === last ? t.ctrlReplay : t.ctrlPlay}
               >
                 {playing ? <Pause size={15} /> : <Play size={15} />}
-                <span>{playing ? '暂停' : step === last ? '重播' : '播放'}</span>
+                <span>{playing ? t.ctrlPause : step === last ? t.ctrlReplay : t.ctrlPlay}</span>
               </button>
               <button
                 type="button"
                 disabled={step === last}
                 onClick={() => jump(step + 1)}
-                aria-label="下一步"
+                aria-label={t.ctrlNext}
               >
-                <span>下一步</span>
+                <span>{t.ctrlNext}</span>
                 <ChevronRight size={18} />
               </button>
               <select
                 value={speed}
-                aria-label="播放速度"
+                aria-label={t.ctrlSpeedAria}
                 onChange={(e) => setSpeed(+e.target.value)}
               >
                 {[0.5, 1, 1.5, 2].map((s) => (
@@ -685,10 +707,10 @@ function LabStage({
             </div>
 
             <div className="after">
-              <span>SPACE 播放/暂停 · ← → 切换 · ESC 目录</span>
+              <span>{t.kbdHint}</span>
               {step === last && (
                 <a href={next ? '#course/' + next.id : '#courses'} className="after__next">
-                  <span>{next ? '下一课：' + next.title : '返回课程目录'}</span>
+                  <span>{next ? t.nextLesson(next.title) : t.backCatalog}</span>
                   <ArrowRight size={14} />
                 </a>
               )}

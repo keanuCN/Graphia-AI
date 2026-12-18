@@ -1,3 +1,5 @@
+import type { Lang } from './i18n';
+
 export type LessonId = 'generation' | 'attention' | 'training' | 'moe' | 'mla' | 'rope' | 'rl';
 
 export interface Lesson {
@@ -13,11 +15,11 @@ export const lessons: Lesson[] = [
     id: 'generation',
     title: '文本生成基础',
     category: '文本生成',
-    summary: '从一句提示词出发，看模型如何一步步预测下一个 Token，生成完整的句子。',
+    summary: '从一句提示词出发，看模型如何一步步预测下一个词元，生成完整的句子。',
     steps: [
       [
         '输入一句话',
-        '模型先把输入切成小片段，叫作 Token。这里用词来演示，实际切分也可能小到一个字的一部分。',
+        '模型先把输入切成小片段，叫作词元（Token）。这里用词来演示，实际切分也可能小到一个字的一部分。',
       ],
       [
         '给候选词打分',
@@ -25,7 +27,7 @@ export const lessons: Lesson[] = [
       ],
       [
         '把分数变成概率',
-        'Softmax 把分数转成总和为 1 的概率。拖动温度，看看最高分的词在低温下如何占据更大的区间。',
+        '归一化指数函数把分数转成总和为 1 的概率。拖动温度，看看最高分的词在低温下如何占据更大的区间。',
       ],
       [
         '抽取一个词',
@@ -39,7 +41,7 @@ export const lessons: Lesson[] = [
   },
   {
     id: 'attention',
-    title: 'Transformer 注意力',
+    title: '注意力机制原理',
     category: '文本生成',
     summary: '跟随词与词之间的连线，理解注意力机制如何从上下文中提取信息。',
     steps: [
@@ -49,15 +51,15 @@ export const lessons: Lesson[] = [
       ],
       [
         '匹配查询与键',
-        '当前位置发出查询 Q，和每个可见位置的键 K 做点积，再除以维度的平方根。分数越高，匹配越强。',
+        '当前位置发出查询向量，和每个可见位置的键向量做点积，再除以维度的平方根。分数越高，匹配越强。',
       ],
       [
         '分配注意力',
-        '对可见位置的分数做 Softmax。线越粗，权重越高。试着降低温度，观察权重是否更集中在高分词上。',
+        '对可见位置的分数做归一化转换。线越粗，权重越高。试着降低温度，观察权重是否更集中在高分词上。',
       ],
       [
         '汇总上下文',
-        '用这些权重对各位置的值 V 加权求和。这里用一个数字代表每个 V 的一个分量，得到输出的对应分量。',
+        '用这些权重对各位置的值向量加权求和。这里用一个数字代表每个值的一个分量，得到输出的对应分量。',
       ],
     ],
   },
@@ -75,7 +77,7 @@ export const lessons: Lesson[] = [
       ['衡量预测误差', '交叉熵损失等于目标概率的负自然对数。模型越不相信正确答案，损失越大。'],
       [
         '沿梯度更新',
-        '这个小模型只有一个可调分数 z。损失对它的梯度是 p − 1，所以把 z 增加 学习率 × (1 − p)，就能提高目标词的概率。',
+        '这个小模型只有一个可调分数。损失对它的梯度是预测概率减 1，所以按学习率向上调整，就能提高目标词的概率。',
       ],
       [
         '再次预测',
@@ -85,15 +87,15 @@ export const lessons: Lesson[] = [
   },
   {
     id: 'moe',
-    title: 'MoE 专家路由',
+    title: '混合专家路由',
     category: '进阶架构',
     summary: '切换输入，看路由器如何从多个专家中选出少数几个参与计算。',
     steps: [
       ['输入一个片段', '模型里有多个前馈网络，称为专家。试着切换文本，观察同一路由器对不同输入的响应。'],
       ['计算路由分数', '路由器为每个专家打分。这里把预设分数转成概率；专家名称只是帮助理解的示意标签。'],
       [
-        '选出前 K 名',
-        '调节 Top-K，只让排名前 K 的路由专家参与计算。若启用共享专家，它会处理每个输入，不占用这 K 个名额。',
+        '选出前几名',
+        '调节激活数量，只让排名前列的路由专家参与计算。若启用共享专家，它会处理每个输入，不占用名额。',
       ],
       [
         '合并专家输出',
@@ -103,7 +105,7 @@ export const lessons: Lesson[] = [
   },
   {
     id: 'mla',
-    title: 'MLA 缓存压缩',
+    title: '低秩缓存压缩',
     category: '进阶架构',
     summary: '对比不同上下文长度下的缓存占用，理解低维表示为何能节省显存。',
     steps: [
@@ -113,21 +115,21 @@ export const lessons: Lesson[] = [
       ],
       [
         '多头缓存的开销',
-        '假设有 128 个头，每个头的键和值各有 128 个数。标准多头注意力每层每个 Token 要存 32,768 个数。',
+        '假设有 128 个头，每个头的键和值各有 128 个数。标准多头注意力每层每个词元要存 32,768 个数。',
       ],
       [
         '换成紧凑表示',
-        '在这个 MLA 示例里，每层只缓存 512 维潜向量和 64 维位置相关的键，共 576 个数。计算时再利用学习到的投影。',
+        '在这个压缩示例里，每层只缓存 512 维潜向量和 64 维位置相关的键，共 576 个数。计算时再利用学习到的投影。',
       ],
       [
         '比较显存占用',
-        '再看 GQA：它让多个头共用一组键和值。拖动长度比较三种缓存。这里按 61 层、单条序列、每个数 2 字节估算，不包含模型权重。',
+        '再看分组查询机制：它让多个头共用一组键和值。拖动长度比较三种缓存。这里按 61 层、单条序列、每个数 2 字节估算，不包含模型权重。',
       ],
     ],
   },
   {
     id: 'rope',
-    title: 'RoPE 旋转位置编码',
+    title: '旋转位置编码',
     category: '进阶架构',
     summary: '旋转查询和键向量，观察词与词的相对距离怎样影响注意力分数。',
     steps: [
@@ -148,7 +150,7 @@ export const lessons: Lesson[] = [
   },
   {
     id: 'rl',
-    title: 'RL 思考树',
+    title: '强化学习思考树',
     category: '模型训练',
     summary: '尝试不同解法，观察推理预算如何影响答案筛选，再看强化学习如何利用奖励。',
     steps: [
@@ -166,8 +168,191 @@ export const lessons: Lesson[] = [
       ],
       [
         '用组内奖励指导训练',
-        '现在换到训练阶段，给整组候选打分。正确得 1 分，错误得 0 分。奖励减去组内均值后，正负号能提示哪些答案更值得鼓励。这是 GRPO 的简化示意。',
+        '现在换到训练阶段，给整组候选打分。正确得 1 分，错误得 0 分。奖励减去组内均值后，正负号能提示哪些答案更值得鼓励。这是组相对策略优化的简化示意。',
       ],
     ],
   },
 ];
+
+export const lessonsEn: Lesson[] = [
+  {
+    id: 'generation',
+    title: 'Text Generation Basics',
+    category: 'Text Generation',
+    summary: 'Start from a prompt and see how a model predicts and samples the next token step by step.',
+    steps: [
+      [
+        'Input a Prompt',
+        'The model slices input text into small units called tokens. Here we use words for clarity; real tokenizers may split sub-word pieces.',
+      ],
+      [
+        'Score Candidate Tokens',
+        'Reading the left context, the model assigns raw logits to every candidate in the vocabulary. Here three candidates simulate this step.',
+      ],
+      [
+        'Convert Scores to Probabilities',
+        'Softmax turns raw scores into probabilities summing to 1. Drag temperature to see how lower values sharpen the top candidate.',
+      ],
+      [
+        'Sample a Token',
+        'Imagine dropping a random pointer onto a colored probability ruler. Re-sample to see lower-probability tokens still get picked occasionally.',
+      ],
+      [
+        'Append and Loop',
+        'The sampled token is appended to the prompt, forming the next round of input until an end token or length limit is reached.',
+      ],
+    ],
+  },
+  {
+    id: 'attention',
+    title: 'Transformer Attention',
+    category: 'Text Generation',
+    summary: 'Follow connections between tokens to see how self-attention aggregates relevant context.',
+    steps: [
+      [
+        'Pick a Query Token',
+        'Click any token to inspect which positions it can attend to. With causal masking enabled, it only sees itself and earlier tokens.',
+      ],
+      [
+        'Match Queries and Keys',
+        'The active token emits a Query Q, taking scaled dot products with visible Keys K (divided by √d). Higher scores mean stronger relevance.',
+      ],
+      [
+        'Distribute Attention Weights',
+        'Softmax normalizes visible scores into weights. Thicker arcs carry more weight. Lower temperature concentrates focus on top matches.',
+      ],
+      [
+        'Aggregate Context Values',
+        'Attention weights compute a weighted sum over Value vectors V. Here a scalar represents one component of V to produce the output component.',
+      ],
+    ],
+  },
+  {
+    id: 'training',
+    title: 'LLM Pretraining Basics',
+    category: 'Model Training',
+    summary: 'Observe how a model measures error against real text and updates weights via gradient descent.',
+    steps: [
+      [
+        'Build a Self-Supervised Sample',
+        'Split "Spring arrives" into prefix context and target token. Training signal comes directly from text—no manual labels needed.',
+      ],
+      [
+        'Make a Prediction',
+        'With a simplified two-token vocabulary, the untrained model initially favors the wrong answer and assigns low probability to the target.',
+      ],
+      [
+        'Measure Cross-Entropy Loss',
+        'Cross-entropy loss equals the negative natural log of the target probability. Lower confidence in the right answer produces higher loss.',
+      ],
+      [
+        'Update Along Gradient',
+        'With one tunable logit z, the gradient is p − 1. Adjusting z by learning_rate × (1 − p) increases the target token probability.',
+      ],
+      [
+        'Predict Again',
+        'Compare probabilities and loss before vs. after the step. Loss drops on this sample, though unseen text is needed to test generalization.',
+      ],
+    ],
+  },
+  {
+    id: 'moe',
+    title: 'MoE Expert Routing',
+    category: 'Advanced Architecture',
+    summary: 'Switch input tokens to see how a sparse router activates only a small subset of experts.',
+    steps: [
+      [
+        'Feed an Input Token',
+        'An MoE layer contains multiple feed-forward experts. Switch input tokens to watch how the same router responds differently.',
+      ],
+      [
+        'Compute Router Scores',
+        'The router scores every expert and converts logits into gating probabilities. Expert labels illustrate specialization.',
+      ],
+      [
+        'Select Top-K Experts',
+        'Adjust Top-K so only the highest-scoring routed experts compute. An optional shared expert processes every token outside the Top-K budget.',
+      ],
+      [
+        'Combine Expert Outputs',
+        'Renormalize the selected experts’ weights and sum their outputs (plus the shared expert if enabled). Switch inputs to compare routes.',
+      ],
+    ],
+  },
+  {
+    id: 'mla',
+    title: 'MLA KV-Cache Compression',
+    category: 'Advanced Architecture',
+    summary: 'Compare KV-cache memory across context lengths and see how latent projection saves VRAM.',
+    steps: [
+      [
+        'Cache Past Key-Values',
+        'During decoding, the model attends to prior tokens. Caching Keys and Values avoids recomputing the entire prefix every step.',
+      ],
+      [
+        'Standard Multi-Head Cost',
+        'With 128 heads and 128 dims each for K and V, standard MHA stores 32,768 numbers per token per layer.',
+      ],
+      [
+        'Switch to Latent Compression',
+        'In this MLA setup, each layer caches just a 512-dim latent vector plus a 64-dim decoupled RoPE key (576 values total), projecting at runtime.',
+      ],
+      [
+        'Compare Memory Footprint',
+        'Compare MHA, GQA, and MLA across context lengths (estimated at 61 layers, single BF16 sequence, excluding model weights).',
+      ],
+    ],
+  },
+  {
+    id: 'rope',
+    title: 'RoPE Rotary Embedding',
+    category: 'Advanced Architecture',
+    summary: 'Rotate Query and Key vectors to see how relative distance determines attention scores.',
+    steps: [
+      [
+        'Start with Two Directions',
+        'Take a 2D pair from Q and K represented as unit vectors on a plane, initially separated by a 15° offset.',
+      ],
+      [
+        'Rotate by Position',
+        'Each token step rotates counter-clockwise by a fixed angle (default 18°). Real models assign different frequencies across dimension pairs.',
+      ],
+      [
+        'Observe Relative Distance',
+        'Drag relative distance to change the angle between Q and K. Their dot product equals the cosine of that angle.',
+      ],
+      [
+        'Shift Both Positions Together',
+        'Shift both positions equally while keeping distance fixed. Both vectors rotate identically, leaving relative angle and dot score invariant.',
+      ],
+    ],
+  },
+  {
+    id: 'rl',
+    title: 'RL Thinking Tree',
+    category: 'Model Training',
+    summary: 'Explore candidate branches, test verification budgets, and see GRPO group-mean rewards.',
+    steps: [
+      [
+        'Define a Verifier Rule',
+        'Plug a number into the box, multiply by 3 and add 2. If the result equals 17, the answer passes automatic verification.',
+      ],
+      [
+        'Expand Candidate Branches',
+        'A model can sample multiple candidate answers for one problem. Click any candidate to prioritize which branch gets verified first.',
+      ],
+      [
+        'Allocate Verification Budget',
+        'Drag the verification budget to see how checking more branches finds the solution. Test-time filtering does not update model weights.',
+      ],
+      [
+        'Guide Training with Group Rewards',
+        'During RL training, score the whole group (1 for pass, 0 for fail). Subtracting the group mean yields positive/negative GRPO advantages.',
+      ],
+    ],
+  },
+];
+
+export function getLessons(lang: Lang): Lesson[] {
+  return lang === 'en' ? lessonsEn : lessons;
+}

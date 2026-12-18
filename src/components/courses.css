@@ -130,6 +130,7 @@
   gap: 8px;
 }
 
+.pm-hud__lang-btn,
 .pm-theme-switch,
 .pm-hud__index-btn {
   position: relative;
@@ -196,6 +197,16 @@
   color: var(--fg-secondary);
 }
 
+.pm-hud__lang-btn {
+  color: var(--fg-secondary);
+}
+
+.pm-hud__lang-btn .is-active-lang {
+  color: var(--accent-secondary);
+  font-weight: 600;
+}
+
+.pm-hud__lang-btn:active,
 .pm-theme-switch:active,
 .pm-hud__index-btn:active {
   transform: translateY(1px);
@@ -203,6 +214,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .pm-hud__lang-btn:hover,
   .pm-theme-switch:hover,
   .pm-hud__index-btn:hover {
     border-color: var(--accent-secondary);

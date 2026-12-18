@@ -3,15 +3,25 @@ import { CourseHub, readProgress, saveProgress } from './components/CourseHub';
 import { IndexDrawer, type ProgressMap } from './components/IndexDrawer';
 import { FilmGrain } from './components/LabPrimitives';
 import { TopNav } from './components/TopNav';
-import { lessons } from './data/courses';
+import { getLessons, type Lesson } from './data/courses';
+import type { Lang } from './data/i18n';
 import './components/courses.css';
 
-function currentLesson() {
-  return lessons.find((lesson) => location.hash === '#course/' + lesson.id);
+function findLessonByHash(list: Lesson[]) {
+  return list.find((lesson) => location.hash === '#course/' + lesson.id);
 }
 
 export default function App() {
-  const [lesson, setLesson] = useState(currentLesson);
+  const [lang, setLang] = useState<Lang>(() => {
+    try {
+      return localStorage.getItem('pm.lang') === 'en' ? 'en' : 'zh';
+    } catch {
+      return 'zh';
+    }
+  });
+
+  const localizedLessons = getLessons(lang);
+  const [lesson, setLesson] = useState<Lesson | undefined>(() => findLessonByHash(localizedLessons));
   const [progress, setProgress] = useState<ProgressMap>(readProgress);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [paper, setPaper] = useState(() => {
@@ -23,19 +33,24 @@ export default function App() {
   });
 
   useEffect(() => {
+    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+  }, [lang]);
+
+  useEffect(() => {
     function navigate() {
-      const current = currentLesson();
+      const list = getLessons(lang);
+      const current = findLessonByHash(list);
       if (!current && location.hash && location.hash !== '#courses') {
         history.replaceState(history.state, '', '#courses');
       }
-      document.title = (current?.title ?? '图解大语言模型') + ' · Graphia AI';
+      const baseTitle = lang === 'en' ? 'Visualizing LLMs' : '图解大语言模型';
+      document.title = (current?.title ?? baseTitle) + ' · Graphia AI';
       setLesson(current);
-      window.scrollTo(0, 0);
     }
     navigate();
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
-  }, []);
+  }, [lang]);
 
   useEffect(() => {
     saveProgress(progress);
@@ -56,20 +71,33 @@ export default function App() {
     }
   };
 
-  const doneCount = lessons.filter((l) => progress[l.id]?.done).length;
+  const toggleLang = () => {
+    const next: Lang = lang === 'zh' ? 'en' : 'zh';
+    setLang(next);
+    try {
+      localStorage.setItem('pm.lang', next);
+    } catch {
+      // Keep selection in memory
+    }
+  };
+
+  const doneCount = localizedLessons.filter((l) => progress[l.id]?.done).length;
 
   return (
     <div className={`campus min-h-screen${paper ? ' paper' : ''}`}>
       <TopNav
+        lang={lang}
+        onToggleLang={toggleLang}
         paper={paper}
         onToggleTheme={toggleTheme}
         doneCount={doneCount}
-        totalCount={lessons.length}
+        totalCount={localizedLessons.length}
         inLesson={Boolean(lesson)}
         onOpenDrawer={() => setDrawerOpen(true)}
       />
       <main className="course-main">
         <CourseHub
+          lang={lang}
           lesson={lesson}
           progress={progress}
           setProgress={setProgress}
@@ -77,6 +105,7 @@ export default function App() {
         />
       </main>
       <IndexDrawer
+        lang={lang}
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         progress={progress}

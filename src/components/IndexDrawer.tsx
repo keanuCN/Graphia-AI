@@ -1,17 +1,20 @@
 import { useEffect, useRef } from 'react';
 import { ArrowRight, Check, RotateCcw, X } from 'lucide-react';
-import { lessons, type LessonId } from '../data/courses';
+import { getLessons, type LessonId } from '../data/courses';
+import { UI_COPY, type Lang } from '../data/i18n';
 import { Odometer, PivotMark } from './LabPrimitives';
 
 export type ProgressMap = Record<string, { step: number; done: boolean }>;
 
 export function IndexDrawer({
+  lang,
   open,
   onClose,
   progress,
   activeLessonId,
   onResetProgress,
 }: {
+  lang: Lang;
   open: boolean;
   onClose: () => void;
   progress: ProgressMap;
@@ -19,6 +22,8 @@ export function IndexDrawer({
   onResetProgress: () => void;
 }) {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const t = UI_COPY[lang];
+  const lessons = getLessons(lang);
 
   useEffect(() => {
     if (!open) return;
@@ -48,7 +53,7 @@ export function IndexDrawer({
         className={`pm-drawer ${open ? 'is-open' : ''}`}
         role="dialog"
         aria-modal="true"
-        aria-label="实验目录与学习进度"
+        aria-label={t.drawerTitle}
         aria-hidden={!open}
       >
         <div className="pm-drawer__head">
@@ -56,24 +61,27 @@ export function IndexDrawer({
             <span className="pm-drawer__emblem" aria-hidden="true">
               <PivotMark size={15} />
             </span>
-            <h2 className="pm-drawer__title">实验目录 · LAB INDEX</h2>
+            <h2 className="pm-drawer__title">{t.drawerTitle}</h2>
           </div>
           <button
             ref={closeBtnRef}
             type="button"
             className="pm-drawer__close"
             onClick={onClose}
-            aria-label="关闭实验目录"
+            aria-label={t.drawerCloseAria}
           >
-            <span>ESC</span>
+            <span>{t.drawerClose}</span>
             <X size={14} />
           </button>
         </div>
 
         <div className="pm-drawer__meta-strip">
-          <span>MODULES // {String(lessons.length).padStart(2, '0')}</span>
+          <span>{t.drawerModules(lessons.length)}</span>
           <span>
-            COMPLETED <Odometer value={`${String(doneCount).padStart(2, '0')}/${String(lessons.length).padStart(2, '0')}`} />
+            {t.drawerCompleted}{' '}
+            <Odometer
+              value={`${String(doneCount).padStart(2, '0')}/${String(lessons.length).padStart(2, '0')}`}
+            />
           </span>
         </div>
 
@@ -82,7 +90,8 @@ export function IndexDrawer({
             const state = progress[lesson.id];
             const isCurrent = activeLessonId === lesson.id;
             const currentStep = state?.step ?? 0;
-            const stepLabel = `${String(currentStep + 1).padStart(2, '0')}/${String(lesson.steps.length).padStart(2, '0')}`;
+            const stepLabel = String(currentStep + 1).padStart(2, '0');
+            const totalLabel = String(lesson.steps.length).padStart(2, '0');
             return (
               <a
                 key={lesson.id}
@@ -99,12 +108,14 @@ export function IndexDrawer({
                     {state?.done ? (
                       <span className="pm-drawer__badge is-done">
                         <Check size={11} />
-                        已完成
+                        {t.drawerDoneBadge}
                       </span>
                     ) : state?.step ? (
-                      <span className="pm-drawer__badge is-progress">STEP {stepLabel}</span>
+                      <span className="pm-drawer__badge is-progress">
+                        {t.drawerStepBadge(stepLabel, totalLabel)}
+                      </span>
                     ) : (
-                      <span className="pm-drawer__badge">{lesson.steps.length} 步</span>
+                      <span className="pm-drawer__badge">{t.drawerStepsBadge(lesson.steps.length)}</span>
                     )}
                   </div>
                   <strong className="pm-drawer__item-title">{lesson.title}</strong>
@@ -120,7 +131,7 @@ export function IndexDrawer({
 
         <div className="pm-drawer__foot">
           <div className="pm-drawer__progress-row">
-            <span>学习完成度</span>
+            <span>{t.drawerCompletion}</span>
             <Odometer value={`${pct}%`} />
           </div>
           <div className="pm-drawer__progress-track" aria-hidden="true">
@@ -132,7 +143,11 @@ export function IndexDrawer({
               onClick={onClose}
               className="pm-btn-primary pm-drawer__cta"
             >
-              <span>{doneCount > 0 && doneCount < lessons.length ? `继续：${nextUnfinished.title}` : `进入：${nextUnfinished.title}`}</span>
+              <span>
+                {doneCount > 0 && doneCount < lessons.length
+                  ? t.drawerContinue(nextUnfinished.title)
+                  : t.drawerEnter(nextUnfinished.title)}
+              </span>
               <ArrowRight size={14} />
             </a>
             {Object.keys(progress).length > 0 && (
@@ -140,10 +155,10 @@ export function IndexDrawer({
                 type="button"
                 className="pm-btn-ghost pm-drawer__reset"
                 onClick={onResetProgress}
-                aria-label="重置所有课程学习进度"
+                aria-label={t.drawerReset}
               >
                 <RotateCcw size={13} />
-                <span>重置</span>
+                <span>{t.drawerReset}</span>
               </button>
             )}
           </div>

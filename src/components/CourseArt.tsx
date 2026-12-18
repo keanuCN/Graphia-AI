@@ -1,7 +1,6 @@
-// Original technical monograph schematics for each LLM module.
-// Palette: Warm Carbon, Parchment, Signal Vermilion (#E05A33), Warm Brass (#E8B84B), Mint-Jade (#52C49B).
+import type { Lang } from '../data/i18n';
 
-function Tokens() {
+function Tokens({ lang }: { lang: Lang }) {
   return (
     <g>
       <path
@@ -11,9 +10,9 @@ function Tokens() {
         strokeDasharray="3 4"
       />
       {[
-        { x: 96, y: 92, label: 'T_01', text: '小猫', active: false },
-        { x: 170, y: 74, label: 'T_02', text: '喜欢', active: false },
-        { x: 244, y: 92, label: 'NEXT', text: '?', active: true },
+        { x: 96, y: 92, label: lang === 'en' ? 'T_01' : '词 01', text: lang === 'en' ? 'Cats' : '小猫', active: false },
+        { x: 170, y: 74, label: lang === 'en' ? 'T_02' : '词 02', text: lang === 'en' ? 'love' : '喜欢', active: false },
+        { x: 244, y: 92, label: lang === 'en' ? 'NEXT' : '预测', text: '?', active: true },
       ].map((t) => (
         <g key={t.label} transform={`translate(${t.x} ${t.y})`}>
           <rect
@@ -29,7 +28,7 @@ function Tokens() {
             x="-23"
             y="-14"
             fontSize="8.5"
-            fontFamily="var(--font-mono)"
+            fontFamily="var(--font-sans)"
             fill={t.active ? '#F6DFA4' : 'var(--plate-muted)'}
           >
             {t.label}
@@ -37,7 +36,7 @@ function Tokens() {
           <text
             y="11"
             textAnchor="middle"
-            fontSize="18"
+            fontSize={lang === 'en' ? '15' : '18'}
             fontWeight="700"
             fill={t.active ? '#F4F1EA' : 'var(--plate-ink)'}
           >
@@ -110,7 +109,7 @@ function Network() {
   );
 }
 
-function Documents() {
+function Documents({ lang }: { lang: Lang }) {
   return (
     <g>
       {[0, 1, 2].map((i) => (
@@ -133,8 +132,8 @@ function Documents() {
                 strokeWidth="1.5"
                 opacity="0.7"
               />
-              <text x="-32" y="40" fontSize="8" fontFamily="var(--font-mono)" fill="var(--accent-secondary)">
-                LOSS -ln(p)
+              <text x="-32" y="40" fontSize="8" fontFamily="var(--font-sans)" fill="var(--accent-secondary)">
+                {lang === 'en' ? 'LOSS -ln(p)' : '损失 −ln(p)'}
               </text>
             </>
           )}
@@ -157,7 +156,7 @@ function Documents() {
   );
 }
 
-function Routing() {
+function Routing({ lang }: { lang: Lang }) {
   return (
     <g>
       <rect
@@ -169,8 +168,8 @@ function Routing() {
         stroke="var(--accent-secondary)"
         strokeWidth="1.2"
       />
-      <text x="170" y="44" textAnchor="middle" fontSize="10" fontFamily="var(--font-mono)" fill="var(--plate-ink)">
-        ROUTER
+      <text x="170" y="44" textAnchor="middle" fontSize="10" fontFamily="var(--font-sans)" fill="var(--plate-ink)">
+        {lang === 'en' ? 'ROUTER' : '路由器'}
       </text>
       {[68, 170, 272].map((x, i) => {
         const active = i !== 1;
@@ -197,11 +196,11 @@ function Routing() {
               <text
                 y="4"
                 textAnchor="middle"
-                fontSize="11"
-                fontFamily="var(--font-mono)"
+                fontSize="10.5"
+                fontFamily="var(--font-sans)"
                 fill={active ? '#F4F1EA' : 'var(--plate-muted)'}
               >
-                {`EXP_0${i + 1}`}
+                {lang === 'en' ? `EXP_0${i + 1}` : `专家 0${i + 1}`}
               </text>
             </g>
           </g>
@@ -211,7 +210,7 @@ function Routing() {
   );
 }
 
-function Cache() {
+function Cache({ lang }: { lang: Lang }) {
   return (
     <g>
       {[0, 1, 2, 3].map((i) => (
@@ -226,8 +225,8 @@ function Cache() {
           strokeWidth="1"
         />
       ))}
-      <text x="58" y="46" fontSize="9" fontFamily="var(--font-mono)" fill="var(--plate-muted)">
-        MHA 32,768
+      <text x="58" y="46" fontSize="9" fontFamily="var(--font-sans)" fill="var(--plate-muted)">
+        {lang === 'en' ? 'MHA 32,768' : '多头 32,768'}
       </text>
       <path d="M178 86 H214 M206 79 L214 86 L206 93" fill="none" stroke="var(--accent-secondary)" strokeWidth="1.5" />
       <rect
@@ -239,11 +238,11 @@ function Cache() {
         stroke="var(--plate-ink)"
         strokeWidth="1.2"
       />
-      <text x="260" y="83" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-mono)" fill="#0D0E0D">
-        MLA
+      <text x="260" y="83" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-sans)" fill="#0D0E0D">
+        {lang === 'en' ? 'MLA' : '低秩压缩'}
       </text>
       <text x="260" y="98" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="#0D0E0D">
-        576 DIM
+        {lang === 'en' ? '576 DIM' : '576 维'}
       </text>
     </g>
   );
@@ -256,13 +255,10 @@ function Rotation() {
       <circle r="34" fill="none" stroke="var(--plate-line)" strokeWidth="1" />
       <line x1="-68" y1="0" x2="68" y2="0" stroke="var(--plate-line)" strokeWidth="1" />
       <line x1="0" y1="-68" x2="0" y2="68" stroke="var(--plate-line)" strokeWidth="1" />
-      {/* Vector Q */}
       <line x1="0" y1="0" x2="42" y2="-32" stroke="var(--accent-secondary)" strokeWidth="2.2" />
       <rect x="39" y="-35" width="6" height="6" fill="var(--accent-secondary)" />
-      {/* Vector K */}
       <line x1="0" y1="0" x2="50" y2="14" stroke="var(--accent-primary)" strokeWidth="2.2" />
       <rect x="47" y="11" width="6" height="6" fill="var(--accent-primary)" />
-      {/* Arc */}
       <path d="M22 -16 A28 28 0 0 1 27 8" fill="none" stroke="var(--plate-ink)" strokeWidth="1.4" />
       <text x="34" y="-4" fontSize="9" fontFamily="var(--font-mono)" fill="var(--accent-secondary)">
         Δθ
@@ -271,7 +267,7 @@ function Rotation() {
   );
 }
 
-function ReasoningTree() {
+function ReasoningTree({ lang }: { lang: Lang }) {
   return (
     <g>
       <rect
@@ -310,7 +306,11 @@ function ReasoningTree() {
             y="98"
             width="48"
             height="42"
-            fill={node.state === 'pass' ? 'color-mix(in srgb, var(--signal-pass) 18%, var(--plate-surface))' : 'var(--plate-surface)'}
+            fill={
+              node.state === 'pass'
+                ? 'color-mix(in srgb, var(--signal-pass) 18%, var(--plate-surface))'
+                : 'var(--plate-surface)'
+            }
             stroke={
               node.state === 'pass'
                 ? 'var(--signal-pass)'
@@ -336,7 +336,7 @@ function ReasoningTree() {
             y="134"
             textAnchor="middle"
             fontSize="8"
-            fontFamily="var(--font-mono)"
+            fontFamily="var(--font-sans)"
             fill={
               node.state === 'pass'
                 ? 'var(--signal-pass)'
@@ -345,7 +345,7 @@ function ReasoningTree() {
                   : 'var(--plate-muted)'
             }
           >
-            {node.state === 'pass' ? '+1.0' : node.state === 'fail' ? '0.0' : 'WAIT'}
+            {node.state === 'pass' ? '+1.0' : node.state === 'fail' ? '0.0' : lang === 'en' ? 'WAIT' : '待验证'}
           </text>
         </g>
       ))}
@@ -355,7 +355,7 @@ function ReasoningTree() {
 
 const plates = [Tokens, Network, Documents, Routing, Cache, Rotation, ReasoningTree];
 
-export function CourseArt({ index }: { index: number }) {
+export function CourseArt({ index, lang = 'zh' }: { index: number; lang?: Lang }) {
   const Plate = plates[index] ?? Tokens;
   return (
     <div className="plate">
@@ -366,11 +366,11 @@ export function CourseArt({ index }: { index: number }) {
           </pattern>
         </defs>
         <rect width="340" height="172" fill={`url(#pm-grid-${index})`} />
-        <text x="12" y="18" fontSize="8.5" fontFamily="var(--font-mono)" fill="var(--plate-muted)">
-          {`FIG.0${index + 1}`}
+        <text x="12" y="18" fontSize="8.5" fontFamily="var(--font-sans)" fill="var(--plate-muted)">
+          {lang === 'en' ? `FIG.0${index + 1}` : `图 0${index + 1}`}
         </text>
         <g className="drawing">
-          <Plate />
+          <Plate lang={lang} />
         </g>
       </svg>
     </div>

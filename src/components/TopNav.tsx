@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
+import { UI_COPY, type Lang } from '../data/i18n';
 import { Odometer, PivotMark } from './LabPrimitives';
 
 export function TopNav({
+  lang,
+  onToggleLang,
   paper,
   onToggleTheme,
   doneCount,
@@ -9,6 +12,8 @@ export function TopNav({
   inLesson,
   onOpenDrawer,
 }: {
+  lang: Lang;
+  onToggleLang: () => void;
   paper: boolean;
   onToggleTheme: () => void;
   doneCount: number;
@@ -17,6 +22,7 @@ export function TopNav({
   onOpenDrawer: () => void;
 }) {
   const [pastHero, setPastHero] = useState(false);
+  const t = UI_COPY[lang];
 
   useEffect(() => {
     const onScroll = () => {
@@ -38,43 +44,57 @@ export function TopNav({
   };
 
   return (
-    <header className={`pm-hud ${pastHero || inLesson ? 'is-past-hero' : ''}`} aria-label="主导航">
+    <header
+      className={`pm-hud ${pastHero || inLesson ? 'is-past-hero' : ''}`}
+      aria-label={lang === 'en' ? 'Primary navigation' : '主导航'}
+    >
       <div className="pm-hud__top">
         <a
           className="pm-hud__brand"
           href="#courses"
           onClick={handleBrandClick}
-          aria-label={inLesson ? '返回课程目录' : 'Graphia AI · 返回顶部'}
+          aria-label={inLesson ? t.brandAriaBack : t.brandAriaTop}
         >
           <span className="pm-hud__emblem" aria-hidden="true">
             <PivotMark size={16} />
           </span>
-          <span className="pm-hud__brand-text">GRAPHIA AI</span>
+          <span className="pm-hud__brand-text">{t.brandSub}</span>
         </a>
 
         <div className="pm-hud__actions">
           <button
             type="button"
+            className="pm-hud__lang-btn"
+            onClick={onToggleLang}
+            aria-label={t.langAria}
+            title={t.langAria}
+          >
+            <span className={lang === 'zh' ? 'is-active-lang' : ''}>中</span>
+            <span className="pm-hud__sep">/</span>
+            <span className={lang === 'en' ? 'is-active-lang' : ''}>EN</span>
+          </button>
+
+          <button
+            type="button"
             className={`pm-theme-switch ${paper ? 'is-paper' : ''}`}
             onClick={onToggleTheme}
-            aria-label={paper ? '切换至深炭暗色主题' : '切换至纸墨浅色主题'}
+            aria-label={paper ? t.themeAriaToDark : t.themeAriaToLight}
             aria-pressed={paper}
-            title={paper ? 'Carbon Dark' : 'Monograph Paper'}
           >
             <span className="pm-theme-switch__track" aria-hidden="true">
               <span className="pm-theme-switch__thumb" />
             </span>
-            <span className="pm-theme-switch__label">{paper ? 'PAPER' : 'CARBON'}</span>
+            <span className="pm-theme-switch__label">{paper ? t.themeLight : t.themeDark}</span>
           </button>
 
           <button
             type="button"
             className="pm-hud__index-btn"
             onClick={onOpenDrawer}
-            aria-label={`打开实验目录，已完成 ${doneCount} / ${totalCount} 门课程`}
+            aria-label={t.indexBtnAria(doneCount, totalCount)}
             aria-haspopup="dialog"
           >
-            <span>LABS [</span>
+            <span>{t.indexBtnPrefix} [</span>
             <Odometer value={paddedDone} />
             <span className="pm-hud__sep">/ {paddedTotal}</span>
             <span>]</span>
