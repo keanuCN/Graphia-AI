@@ -33,8 +33,8 @@ export function TopNav({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const paddedDone = String(doneCount).padStart(2, '0');
-  const paddedTotal = String(totalCount).padStart(2, '0');
+  const paddedDone = String(doneCount);
+  const paddedTotal = String(totalCount);
 
   const handleBrandClick = (e: React.MouseEvent) => {
     if (!inLesson) {

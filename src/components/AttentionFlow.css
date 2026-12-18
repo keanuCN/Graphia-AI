@@ -1,0 +1,115 @@
+.af-grid {
+  width: min(100%, 670px);
+  container-type: inline-size;
+  font-family: var(--font-mono);
+  margin: auto;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-primary);
+}
+.af-grid svg {
+  width: 100%;
+  display: block;
+  height: clamp(42px, 10cqw, 70px);
+}
+.af-lanes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  font-size: clamp(12px, 2.4cqw, 15px);
+}
+.af-grid .af-lanes > * {
+  width: 94%;
+  justify-self: center;
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-panel);
+  padding: 0;
+}
+.af-grid .af-lanes button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(10px, 1.96cqw, 14px);
+  font-family: var(--font-sans);
+  overflow-wrap: anywhere;
+  font-weight: 650;
+  min-height: 40px;
+  color: var(--fg-primary);
+  line-height: 1.15;
+}
+.af-grid .af-lanes button[aria-pressed='true'] {
+  background: var(--bg-chapter);
+  color: #fff;
+  border-color: transparent;
+}
+.af-grid .af-lanes button[data-muted='true'] {
+  opacity: 0.65;
+}
+.af-grid .af-lanes .af-masked {
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(-45deg, var(--hairline) 0 4px, transparent 4px 9px);
+  border-style: dashed;
+  color: var(--fg-muted);
+}
+.af-grid .af-lanes .af-key {
+  display: grid;
+  gap: 3px;
+  padding: 7px 0;
+  justify-items: center;
+  line-height: 1.25;
+}
+.af-scan {
+  position: absolute;
+  bottom: -1px;
+  height: 100%;
+  width: 1px;
+  background: var(--fg-primary);
+}
+.af-dims {
+  position: relative;
+  width: min(80%, 54px);
+  height: 28px;
+  display: flex;
+  align-items: end;
+  gap: 2px;
+}
+.af-dims span {
+  flex: 1;
+}
+.af-meter {
+  height: 5px;
+  width: 82%;
+  background: var(--hairline);
+}
+.af-meter i {
+  display: block;
+  height: 100%;
+  background: var(--accent-tertiary);
+}
+.af-key strong,
+.af-output b {
+  color: var(--accent-tertiary);
+}
+.af-key small {
+  color: var(--fg-muted);
+  font-size: 0.85em;
+}
+.af-output {
+  display: grid;
+  align-items: center;
+  background: var(--bg-panel);
+  border: 1px solid var(--hairline-strong);
+  min-height: 38px;
+  width: min(100%, 385px);
+  margin: auto;
+  font-size: clamp(12px, 2.4cqw, 16px);
+  font-weight: 600;
+}
+@container (max-width: 465px) {
+  .af-grid .af-lanes button {
+    font-size: 10px;
+  }
+  .af-grid .af-lanes .af-key {
+    font-size: clamp(10px, 3.1cqw, 12px);
+  }
+}

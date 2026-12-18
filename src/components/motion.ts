@@ -1,0 +1,38 @@
+/** Unit-length chapters. The same playhead drives drawing, narration and seeking. */
+export interface Frame {
+  lang: 'zh' | 'en';
+  step: number;
+  progress: number;
+}
+export const phase = (t: number, start: number, end: number) =>
+  Math.max(0, Math.min(1, (t - start) / (end - start)));
+
+export const ease = (x: number) => x * x * (3 - 2 * x);
+export const mix = (a: number, b: number, x: number) => a + (b - a) * x;
+
+/** Decode three tokens, slowing down the first pass to explain each operation. */
+export const tokenRounds = 3;
+export function makeTimeline(chapters: number, generation: boolean) {
+  const count = chapters * (generation ? tokenRounds : 1);
+  const boundaries = [0];
+  for (let i = 0; i < count; i++) {
+    const seconds = generation ? (i < chapters ? 3.6 : 1.8) : 4.5;
+    boundaries.push(Math.round((boundaries[i] + seconds) * 10) / 10);
+  }
+  const duration = boundaries[count];
+  const read = (seconds: number) => {
+    const end = boundaries.findIndex((x) => x > seconds);
+    const index = end < 0 ? count - 1 : Math.max(0, end - 1);
+    return {
+      index,
+      round: Math.floor(index / chapters),
+      step: index % chapters,
+      progress: phase(seconds, boundaries[index], boundaries[index + 1]),
+    };
+  };
+  return { duration, count, boundaries, read };
+}
+
+export function formatTime(seconds: number) {
+  return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+}

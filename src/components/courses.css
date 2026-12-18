@@ -514,22 +514,6 @@
   color: var(--fg-muted);
 }
 
-.act-hero__bottom-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-}
-
-.act-hero__telemetry {
-  display: flex;
-  gap: 24px;
-  flex-wrap: wrap;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--fg-secondary);
-}
-
 .act-hero__bar {
   position: absolute;
   left: var(--hud-pad-x);
@@ -669,7 +653,7 @@
 
 .act-spread__row {
   display: grid;
-  grid-template-columns: 32px 1fr auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 8px;
   padding: 13px 8px;
@@ -682,12 +666,6 @@
 
 .act-spread__row.is-highlighted {
   background-color: color-mix(in srgb, var(--accent-primary) 18%, transparent);
-}
-
-.act-spread__row-marker {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--accent-secondary);
 }
 
 .act-spread__row-name {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -22,16 +22,18 @@ import {
   ViewfinderBrackets,
 } from './LabPrimitives';
 import { Scene } from './Scene';
+import { formatTime, makeTimeline } from './motion';
+import './playhead.css';
 import { TensorHeroCanvas } from './TensorHeroCanvas';
 
 const storageKey = 'pm.lessons.v1';
 const ALL_CATEGORY = '__all__';
 
-const SPREAD_IDS: { id: LessonId; marker: string; slotClass: string; aspect: string }[] = [
-  { id: 'generation', marker: '01', slotClass: 'spread-frame-a', aspect: '16 / 10' },
-  { id: 'attention', marker: '02', slotClass: 'spread-frame-b', aspect: '4 / 3' },
-  { id: 'moe', marker: '03', slotClass: 'spread-frame-c', aspect: '16 / 10' },
-  { id: 'mla', marker: '04', slotClass: 'spread-frame-d', aspect: '4 / 3' },
+const SPREAD_IDS: { id: LessonId; slotClass: string; aspect: string }[] = [
+  { id: 'generation', slotClass: 'spread-frame-a', aspect: '16 / 10' },
+  { id: 'attention', slotClass: 'spread-frame-b', aspect: '4 / 3' },
+  { id: 'moe', slotClass: 'spread-frame-c', aspect: '16 / 10' },
+  { id: 'mla', slotClass: 'spread-frame-d', aspect: '4 / 3' },
 ];
 
 export function readProgress(): ProgressMap {
@@ -100,23 +102,21 @@ export function CourseHub({
     return () => window.removeEventListener('scroll', onScroll);
   }, [lesson]);
 
+  const remember = useCallback((id: LessonId, step: number, seconds: number, done: boolean) => {
+    setProgress((prev) => ({
+      ...prev,
+      [id]: { step, seconds, done: done || !!prev[id]?.done },
+    }));
+  }, [setProgress]);
+
   if (lesson) {
-    const current = progress[lesson.id];
     return (
       <LabStage
         key={lesson.id}
         lang={lang}
         lesson={lesson}
-        step={current?.step ?? 0}
-        move={(step) =>
-          setProgress((prev) => ({
-            ...prev,
-            [lesson.id]: {
-              step,
-              done: prev[lesson.id]?.done || step === lesson.steps.length - 1,
-            },
-          }))
-        }
+        saved={progress[lesson.id]}
+        remember={remember}
       />
     );
   }
@@ -130,7 +130,7 @@ export function CourseHub({
 
   return (
     <div className="pm-home">
-      {/* 1. HERO: Generative Attention Constellation + Editorial Typography */}
+      {/* 1. HERO: Flowing light sculpture + editorial typography */}
       <section className="act-hero" id="act-hero" aria-label={t.heroTitle}>
         <div className="act-hero__pin">
           <TensorHeroCanvas paper={paper} />
@@ -146,13 +146,6 @@ export function CourseHub({
                 <p>{t.heroDesc}</p>
               </div>
             </div>
-
-            <div className="act-hero__bottom-row">
-              <div className="act-hero__telemetry">
-                <span>{t.heroAxis}</span>
-                <span>{t.heroLatent}</span>
-              </div>
-            </div>
           </div>
 
           <div className="act-hero__bar">
@@ -165,7 +158,7 @@ export function CourseHub({
                 <span className="pm-action-bar__metric">
                   {t.heroDonePrefix}{' '}
                   <Odometer
-                    value={`${String(done).padStart(2, '0')}/${String(lessons.length).padStart(2, '0')}`}
+                    value={`${done}/${lessons.length}`}
                   />
                 </span>
                 <a href={`#course/${nextLesson.id}`} className="pm-action-bar__cta">
@@ -228,10 +221,9 @@ export function CourseHub({
                       onFocus={() => setHighlightedSpread(idx)}
                       onBlur={() => setHighlightedSpread(-1)}
                     >
-                      <span className="act-spread__row-marker">{item.marker}</span>
                       <span className="act-spread__row-name">{target.title}</span>
                       <span className="act-spread__row-price">
-                        {String(target.steps.length).padStart(2, '0')} {t.spreadStepsUnit}
+                        {target.steps.length} {t.spreadStepsUnit}
                       </span>
                     </a>
                   </li>
@@ -242,7 +234,7 @@ export function CourseHub({
             <div className="act-spread__total-row">
               <span className="act-spread__total-label">{t.spreadTotalLabel}</span>
               <span className="act-spread__total-value">
-                <Odometer value={String(totalSpreadSteps).padStart(2, '0')} /> {t.spreadTotalUnit}
+                <Odometer value={String(totalSpreadSteps)} /> {t.spreadTotalUnit}
               </span>
             </div>
 
@@ -267,10 +259,7 @@ export function CourseHub({
                   onMouseLeave={() => setHighlightedSpread(-1)}
                 >
                   <div className="spread-card__meta-top">
-                    <span className="spread-card__marker">
-                      {t.spreadFigPrefix}
-                      {item.marker} // {target.category}
-                    </span>
+                    <span className="spread-card__marker">{target.category}</span>
                     <span className="spread-card__price">
                       {progress[target.id]?.done ? t.spreadDone : t.spreadStepsCount(target.steps.length)}
                     </span>
@@ -315,7 +304,7 @@ export function CourseHub({
                     onClick={() => setCategoryKey(c)}
                   >
                     <span>{label}</span>
-                    <small>{String(count).padStart(2, '0')}</small>
+                    <small>{count}</small>
                   </button>
                 );
               })}
@@ -323,7 +312,7 @@ export function CourseHub({
             <div className="progress-meter">
               <span>{t.catalogProgress}</span>
               <b>
-                <Odometer value={String(done).padStart(2, '0')} /> / {String(lessons.length).padStart(2, '0')}
+                <Odometer value={String(done)} /> / {lessons.length}
               </b>
             </div>
           </div>
@@ -351,9 +340,7 @@ export function CourseHub({
                 <div className="catalog-card__media">
                   <CourseArt index={i} lang={lang} />
                   <div className="catalog-card__overlay-meta">
-                    <span>
-                      {String(i + 1).padStart(2, '0')} · {l.category}
-                    </span>
+                    <span>{l.category}</span>
                     {state?.done && (
                       <span className="catalog-card__done-pill">
                         <Check size={11} /> {t.catalogCardDone}
@@ -409,114 +396,107 @@ export function CourseHub({
   );
 }
 
-// The current segment owns its clock: changing step or resetting unmounts it.
-function PlaybackFill({
-  playing,
-  speed,
-  duration,
-  onFinish,
-}: {
-  playing: boolean;
-  speed: number;
-  duration: number;
-  onFinish: () => void;
-}) {
-  const elapsed = useRef(0);
-  const [fraction, setFraction] = useState(0);
-
-  useEffect(() => {
-    if (!playing) return;
-    const start = performance.now();
-    const offset = elapsed.current;
-    const timer = window.setInterval(() => {
-      elapsed.current = offset + (performance.now() - start) * speed;
-      if (elapsed.current >= duration) {
-        window.clearInterval(timer);
-        onFinish();
-      } else {
-        setFraction(elapsed.current / duration);
-      }
-    }, 40);
-    return () => window.clearInterval(timer);
-  }, [playing, speed, duration, onFinish]);
-
-  return <span className="step-fill" style={{ transform: 'scaleX(' + fraction + ')' }} />;
-}
-
-/**
- * Full-Viewport 60/40 Interactive Lab Stage
- */
 function LabStage({
   lang,
   lesson,
-  step,
-  move,
+  saved,
+  remember,
 }: {
   lang: Lang;
   lesson: Lesson;
-  step: number;
-  move: (step: number) => void;
+  saved?: ProgressMap[string];
+  remember: (id: LessonId, step: number, seconds: number, done: boolean) => void;
 }) {
-  const [mode, setMode] = useState<'idle' | 'playing' | 'paused'>('idle');
-  const playing = mode === 'playing';
-  const [startStep, setStartStep] = useState(step);
+  const clock = useMemo(() => makeTimeline(lesson.steps.length, lesson.id === 'generation'), [lesson]);
+  const [time, setTime] = useState(() => {
+    if (!saved) return 0;
+    if (typeof saved.seconds === 'number' && saved.seconds >= 0 && saved.seconds < clock.duration)
+      return saved.seconds;
+    return saved.done ? 0 : clock.boundaries[saved.step];
+  });
+  const [running, setRunning] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [reset, setReset] = useState(0);
-
+  const { step, progress, round, index } = clock.read(time);
+  const ended = time >= clock.duration;
+  const playing = running && !ended;
   const t = UI_COPY[lang];
   const lessons = getLessons(lang);
   const lessonIdx = lessons.findIndex((l) => l.id === lesson.id);
   const last = lesson.steps.length - 1;
   const next = lessons[lessonIdx + 1];
 
-  const jump = (n: number) => {
-    setMode('idle');
-    move(Math.max(0, Math.min(n, last)));
-  };
-
-  const toggle = () => {
-    if (mode === 'idle') {
-      setStartStep(step === last ? 0 : step);
-      if (step === last) {
-        setReset((r) => r + 1);
-        move(0);
-      }
+  // A single playhead drives every calculation, the narration and both transports.
+  useEffect(() => {
+    if (!playing) return;
+    let previous = performance.now();
+    let frame: number;
+    function tick(now: number) {
+      const delta = (Math.max(0, now - previous) * speed) / 1000;
+      previous = now;
+      setTime((t) => Math.min(clock.duration, t + delta));
+      frame = requestAnimationFrame(tick);
     }
-    setMode(playing ? 'paused' : 'playing');
-  };
+    const resync = () => {
+      previous = performance.now();
+    };
+    document.addEventListener('visibilitychange', resync);
+    frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('visibilitychange', resync);
+    };
+  }, [playing, speed, clock]);
 
-  const advance = () => {
-    if (step + 1 === last) setMode('idle');
-    move(step + 1);
-  };
+  // Avoid storage writes on every frame. Bookmark chapter crossings and exact pauses.
+  const bookmark = playing ? clock.boundaries[index] : time;
+  useEffect(() => {
+    remember(lesson.id, step, bookmark, ended);
+  }, [lesson.id, step, bookmark, ended, remember]);
+
+  const seek = useCallback(
+    (seconds: number) => {
+      setRunning(false);
+      setTime(Math.max(0, Math.min(clock.duration, seconds)));
+    },
+    [clock],
+  );
+  const jump = (chapter: number) => seek(clock.boundaries[round * lesson.steps.length + chapter]);
+  const nudge = useCallback(
+    (delta: number) => {
+      const target = Math.max(0, Math.min(clock.count, (ended ? clock.count : index) + delta));
+      seek(clock.boundaries[target]);
+    },
+    [clock, ended, index, seek],
+  );
+  const toggle = useCallback(() => {
+    if (ended) setTime(0);
+    setRunning(!playing);
+  }, [ended, playing]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (
-        e.altKey ||
-        e.metaKey ||
-        e.ctrlKey ||
-        (e.target as HTMLElement)?.closest('input,textarea,select,[contenteditable]')
-      )
-        return;
-      if (e.key === 'ArrowLeft') jump(step - 1);
-      else if (e.key === 'ArrowRight') jump(step + 1);
-      else if (e.code === 'Space' && !(e.target as HTMLElement).closest('button,a')) toggle();
-      else if (e.key === 'Escape' && !document.body.classList.contains('is-scroll-locked')) {
-        location.hash = '#courses';
-      } else return;
+      if (e.altKey || e.metaKey || e.ctrlKey || document.body.classList.contains('is-scroll-locked')) return;
+      const target = e.target as HTMLElement;
+      if (e.code === 'Space' && target?.closest('.lab-scrub input')) toggle();
+      else if (target?.closest('input,textarea,select,[contenteditable]')) return;
+      else if (e.key === 'ArrowLeft') nudge(-1);
+      else if (e.key === 'ArrowRight') nudge(1);
+      else if (e.code === 'Space' && !target?.closest('button,a')) toggle();
+      else if (e.key === 'Escape') location.hash = '#courses';
+      else return;
       e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  });
+  }, [toggle, nudge]);
 
-  const paddedStep = String(step + 1).padStart(2, '0');
-  const paddedLast = String(last + 1).padStart(2, '0');
+  const paddedStep = String(step + 1);
+  const paddedLast = String(last + 1);
   const moduleCode =
     lang === 'en'
-      ? `${t.stageLabPrefix}_0${lessonIdx + 1} // ${lesson.id.toUpperCase()}`
-      : `${t.stageLabPrefix} 0${lessonIdx + 1} // ${lesson.category}`;
+      ? `${t.stageLabPrefix}_${lessonIdx + 1} // ${lesson.id.toUpperCase()}`
+      : `${t.stageLabPrefix} ${lessonIdx + 1} // ${lesson.category}`;
 
   return (
     <section className="lab-stage" aria-label={lesson.title}>
@@ -536,8 +516,44 @@ function LabStage({
             </div>
 
             <div className="stage">
-              <Scene lang={lang} advance={jump} key={reset} id={lesson.id} step={step} />
+              <Scene
+                key={reset}
+                id={lesson.id}
+                lang={lang}
+                step={step}
+                progress={progress}
+                round={round}
+                restart={() => {
+                  setTime(0);
+                  setRunning(playing);
+                }}
+              />
             </div>
+          </div>
+
+          <div className="lab-scrub">
+            <time>{formatTime(time)}</time>
+            <div className="lab-scrub__track">
+              <span style={{ width: (time / clock.duration) * 100 + '%' }} />
+              {clock.boundaries.slice(1, -1).map((at, i) => (
+                <i
+                  key={i}
+                  className={(i + 1) % lesson.steps.length === 0 ? 'is-round' : ''}
+                  style={{ left: (at / clock.duration) * 100 + '%' }}
+                />
+              ))}
+              <input
+                type="range"
+                min={0}
+                max={clock.duration}
+                step={0.01}
+                value={time}
+                aria-label={lang === 'en' ? 'Playback position' : '播放进度'}
+                aria-valuetext={formatTime(time) + ' ' + lesson.steps[step][0]}
+                onChange={(e) => seek(e.target.valueAsNumber)}
+              />
+            </div>
+            <time>{formatTime(clock.duration)}</time>
           </div>
 
           {/* Flush Bottom Step Selector Strip */}
@@ -560,16 +576,9 @@ function LabStage({
                   className={`lab-stage__step-btn ${active ? 'is-active' : ''} ${reached ? 'is-reached' : ''}`}
                   onClick={() => jump(i)}
                 >
-                  <span className="lab-stage__step-idx">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="lab-stage__step-idx">{i + 1}</span>
                   <span className="lab-stage__step-label">{title}</span>
-                  {active && mode !== 'idle' && (
-                    <PlaybackFill
-                      playing={playing}
-                      speed={speed}
-                      duration={step === startStep ? 1100 : 4000}
-                      onFinish={advance}
-                    />
-                  )}
+                  {active && <span className="step-fill" style={{ transform: 'scaleX(' + progress + ')' }} />}
                 </button>
               );
             })}
@@ -610,7 +619,7 @@ function LabStage({
               <div className="lab-stage__spec-cell">
                 <span>{t.specModule}</span>
                 <strong>
-                  {String(lessonIdx + 1).padStart(2, '0')} / {String(lessons.length).padStart(2, '0')}
+                  {lessonIdx + 1} / {lessons.length}
                 </strong>
               </div>
               <div className="lab-stage__spec-cell">
@@ -621,7 +630,7 @@ function LabStage({
               </div>
               <div className="lab-stage__spec-cell">
                 <span>{t.specStatus}</span>
-                <strong>{step === last ? t.specDone : t.specInProgress}</strong>
+                <strong>{ended ? t.specDone : t.specInProgress}</strong>
               </div>
               <div className="lab-stage__spec-cell">
                 <span>{t.specPlayback}</span>
@@ -640,7 +649,7 @@ function LabStage({
                       className={`lab-stage__manifest-row ${i === step ? 'is-current' : ''} ${i < step ? 'is-done' : ''}`}
                       onClick={() => jump(i)}
                     >
-                      <span className="lab-stage__manifest-num">{String(i + 1).padStart(2, '0')}</span>
+                      <span className="lab-stage__manifest-num">{i + 1}</span>
                       <span className="lab-stage__manifest-title">{title}</span>
                       <span className="lab-stage__manifest-state">
                         {i === step ? t.manifestActive : i < step ? '✓' : '—'}
@@ -660,18 +669,13 @@ function LabStage({
                 title={t.ctrlReset}
                 aria-label={t.ctrlReset}
                 onClick={() => {
-                  jump(0);
+                  seek(0);
                   setReset((r) => r + 1);
                 }}
               >
                 <RotateCcw size={16} />
               </button>
-              <button
-                type="button"
-                disabled={step === 0}
-                onClick={() => jump(step - 1)}
-                aria-label={t.ctrlPrev}
-              >
+              <button type="button" disabled={time === 0} onClick={() => nudge(-1)} aria-label={t.ctrlPrev}>
                 <ChevronLeft size={18} />
                 <span>{t.ctrlPrev}</span>
               </button>
@@ -679,25 +683,16 @@ function LabStage({
                 type="button"
                 className="play"
                 onClick={toggle}
-                aria-label={playing ? t.ctrlPause : step === last ? t.ctrlReplay : t.ctrlPlay}
+                aria-label={playing ? t.ctrlPause : ended ? t.ctrlReplay : t.ctrlPlay}
               >
                 {playing ? <Pause size={15} /> : <Play size={15} />}
-                <span>{playing ? t.ctrlPause : step === last ? t.ctrlReplay : t.ctrlPlay}</span>
+                <span>{playing ? t.ctrlPause : ended ? t.ctrlReplay : t.ctrlPlay}</span>
               </button>
-              <button
-                type="button"
-                disabled={step === last}
-                onClick={() => jump(step + 1)}
-                aria-label={t.ctrlNext}
-              >
+              <button type="button" disabled={ended} onClick={() => nudge(1)} aria-label={t.ctrlNext}>
                 <span>{t.ctrlNext}</span>
                 <ChevronRight size={18} />
               </button>
-              <select
-                value={speed}
-                aria-label={t.ctrlSpeedAria}
-                onChange={(e) => setSpeed(+e.target.value)}
-              >
+              <select value={speed} aria-label={t.ctrlSpeedAria} onChange={(e) => setSpeed(+e.target.value)}>
                 {[0.5, 1, 1.5, 2].map((s) => (
                   <option key={s} value={s}>
                     {s}×
@@ -708,7 +703,7 @@ function LabStage({
 
             <div className="after">
               <span>{t.kbdHint}</span>
-              {step === last && (
+              {ended && (
                 <a href={next ? '#course/' + next.id : '#courses'} className="after__next">
                   <span>{next ? t.nextLesson(next.title) : t.backCatalog}</span>
                   <ArrowRight size={14} />

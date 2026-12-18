@@ -1,4 +1,6 @@
 import test from 'node:test';
+import { decode } from '../components/decoder';
+import { makeTimeline } from '../components/motion';
 import assert from 'node:assert/strict';
 import {
   ATTENTION_PRESETS,
@@ -78,4 +80,36 @@ test('Doubling the context doubles the KV cache within rounding tolerance', () =
   for (const mode of ['mha', 'gqa', 'mla'] as const) {
     assert.ok(Math.abs(computeKvCacheMemoryGB(32, mode) - 2 * computeKvCacheMemoryGB(16, mode)) < 0.02);
   }
+});
+
+test('playhead visits every chapter, including all three decoding rounds, without wrapping at the end', () => {
+  const clock = makeTimeline(5, true);
+  assert.equal(clock.duration, 36);
+  assert.deepEqual(clock.read(18), { index: 5, step: 0, round: 1, progress: 0 });
+  assert.deepEqual(clock.read(36), { index: 14, step: 4, round: 2, progress: 1 });
+  for (const timeline of [clock, makeTimeline(4, false), makeTimeline(5, false)]) {
+    for (let i = 0; i < timeline.count; i++) {
+      const start = timeline.boundaries[i];
+      const half = (start + timeline.boundaries[i + 1]) / 2;
+      assert.equal(timeline.read(start).index, i);
+      assert.equal(timeline.read(start).progress, 0);
+      assert.ok(Math.abs(timeline.read(half).progress - 0.5) < 1e-10);
+    }
+  }
+});
+
+test('decoder appends its actual sample, and seeking back repeats the same calculation', () => {
+  const draws = [0.99, 0, 0.61];
+  const read = (round: number) => decode('zh', 0, round, [1, 1, 1], draws);
+  const first = read(0);
+  assert.deepEqual(first.hidden, [0.55, 0.55, 0.45]);
+  assert.equal(first.words[first.choice], '追');
+  const second = read(1);
+  assert.deepEqual(second.tokens, [...first.tokens, first.words[first.choice]]);
+  const third = read(2);
+  assert.deepEqual(third.tokens, [...second.tokens, second.words[second.choice]]);
+  assert.notDeepEqual(third.logits, first.logits);
+  assert.deepEqual(first, read(0));
+  assert.deepEqual(third, read(2));
+  assert.ok(Math.abs(third.probabilities.reduce((a, b) => a + b, 0) - 1) < 1e-10);
 });

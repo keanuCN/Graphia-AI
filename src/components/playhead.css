@@ -1,0 +1,157 @@
+/* The apparatus stays inside the existing Graphia viewport. */
+.lab-stage .stage {
+  min-width: 0;
+  padding: clamp(14px, 2.4vh, 32px) clamp(12px, 2vw, 32px);
+}
+.flow-lesson {
+  width: 100%;
+  max-width: 850px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(10px, 1.6vh, 20px);
+  font-variant-numeric: tabular-nums;
+}
+.flow-tools,
+.flow-tools label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.flow-tools {
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 13px;
+}
+.flow-tools label {
+  gap: 8px;
+  color: var(--fg-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.stage .flow-tools :is(button, select) {
+  font-size: 13px;
+  min-height: 34px;
+  padding: 6px 10px;
+  max-width: 100%;
+}
+.flow-tools :is(output, b) {
+  font-family: var(--font-mono);
+  color: var(--accent-secondary);
+}
+.flow-lesson input {
+  accent-color: var(--accent-primary);
+  cursor: pointer;
+}
+.flow-tools input[type='range'] {
+  width: clamp(72px, 8vw, 116px);
+}
+.flow-tools input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+}
+.lab-scrub {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  margin: 0 22px 10px;
+  height: 30px;
+  font: 12px var(--font-mono);
+  color: var(--fg-muted);
+}
+.lab-scrub__track {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  background: var(--hairline-strong);
+}
+.lab-scrub__track span {
+  display: block;
+  height: 100%;
+  background: var(--accent-primary);
+}
+.lab-scrub__track i {
+  position: absolute;
+  top: -2px;
+  height: 7px;
+  width: 1px;
+  background: var(--fg-muted);
+}
+.lab-scrub__track .is-round {
+  height: 13px;
+  top: -5px;
+  background: var(--accent-secondary);
+}
+.lab-scrub__track input {
+  position: absolute;
+  top: 50%;
+  left: -6px;
+  width: calc(100% + 12px);
+  height: 30px;
+  margin: 0;
+  transform: translateY(-50%);
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.lab-scrub__track input::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 16px;
+  background: var(--accent-primary);
+  border: 1px solid var(--fg-primary);
+}
+.lab-scrub__track input::-moz-range-thumb {
+  width: 12px;
+  height: 16px;
+  background: var(--accent-primary);
+  border: 1px solid var(--fg-primary);
+}
+@media (min-width: 1024px) {
+  .lab-stage__panel .lab-stage__details {
+    height: calc(100dvh - var(--hud-pad-y) * 2 - 38px);
+    min-height: 500px;
+    position: sticky;
+    top: calc(var(--hud-pad-y) * 2 + 36px);
+  }
+  .lab-stage__details .lab-stage__body {
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+@media (max-width: 1023px) {
+  .lab-stage__details .lab-stage__actions {
+    order: -1;
+    padding: 12px 16px;
+  }
+  .lab-stage__actions .controls {
+    justify-content: center;
+  }
+  .lab-stage__actions .after:not(:has(a)) {
+    display: none;
+  }
+  .lab-stage__actions .after > span {
+    display: none;
+  }
+  .lab-stage .lab-stage__panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .flow-tools {
+    gap: 8px 12px;
+    font-size: 12px;
+  }
+  .flow-tools label {
+    gap: 5px;
+  }
+  .stage .flow-tools :is(button, select) {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  .lab-scrub {
+    margin: 0 14px 6px;
+    font-size: 11px;
+  }
+}

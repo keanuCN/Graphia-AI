@@ -4,7 +4,7 @@ import { getLessons, type LessonId } from '../data/courses';
 import { UI_COPY, type Lang } from '../data/i18n';
 import { Odometer, PivotMark } from './LabPrimitives';
 
-export type ProgressMap = Record<string, { step: number; done: boolean }>;
+export type ProgressMap = Record<string, { step: number; done: boolean; seconds?: number }>;
 
 export function IndexDrawer({
   lang,
@@ -80,7 +80,7 @@ export function IndexDrawer({
           <span>
             {t.drawerCompleted}{' '}
             <Odometer
-              value={`${String(doneCount).padStart(2, '0')}/${String(lessons.length).padStart(2, '0')}`}
+              value={`${doneCount}/${lessons.length}`}
             />
           </span>
         </div>
@@ -90,8 +90,8 @@ export function IndexDrawer({
             const state = progress[lesson.id];
             const isCurrent = activeLessonId === lesson.id;
             const currentStep = state?.step ?? 0;
-            const stepLabel = String(currentStep + 1).padStart(2, '0');
-            const totalLabel = String(lesson.steps.length).padStart(2, '0');
+            const stepLabel = String(currentStep + 1);
+            const totalLabel = String(lesson.steps.length);
             return (
               <a
                 key={lesson.id}
@@ -100,7 +100,7 @@ export function IndexDrawer({
                 className={`pm-drawer__item ${isCurrent ? 'is-current' : ''}`}
               >
                 <div className="pm-drawer__item-index">
-                  <span>{String(idx + 1).padStart(2, '0')}</span>
+                  <span>{idx + 1}</span>
                 </div>
                 <div className="pm-drawer__item-main">
                   <div className="pm-drawer__item-top">

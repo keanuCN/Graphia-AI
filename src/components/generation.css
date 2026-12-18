@@ -1,0 +1,37 @@
+.gen-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-block: 1px solid var(--hairline);
+  font: 12px var(--font-mono);
+  color: var(--accent-secondary);
+  padding: 9px 0;
+  gap: 8px;
+}
+.gen-line strong {
+  font-weight: 500;
+  color: var(--fg-primary);
+}
+.decoder {
+  display: block;
+  margin: auto;
+  width: 100%;
+  max-height: clamp(300px, 52vh, 540px);
+  font-family: var(--font-mono);
+  overflow: visible;
+}
+@media (max-width: 600px) {
+  .gen-line {
+    font-size: 11px;
+  }
+  .gen-flow .flow-tools {
+    gap: 6px;
+  }
+  .gen-flow .flow-tools input[type='range'] {
+    width: 68px;
+  }
+}
+.gen-flow .flow-tools button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

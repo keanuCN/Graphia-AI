@@ -18,8 +18,6 @@ export interface UiCopy {
   heroTitle: string;
   heroStudio: string;
   heroDesc: string;
-  heroAxis: string;
-  heroLatent: string;
   heroBarDesc: string;
   heroDonePrefix: string;
   heroStartCta: string;
@@ -38,7 +36,6 @@ export interface UiCopy {
   spreadTotalUnit: string;
   spreadStartFirst: string;
   spreadContinue: (title: string) => string;
-  spreadFigPrefix: string;
   spreadDone: string;
   spreadStepsCount: (n: number) => string;
 
@@ -117,12 +114,10 @@ export const UI_COPY: Record<Lang, UiCopy> = {
     indexBtnPrefix: '目录',
     indexBtnAria: (done, total) => `打开实验目录，已完成 ${done} / ${total} 门课程`,
 
-    heroSerial: '图解专著 // 07 个交互实验',
+    heroSerial: '图解专著 // 7 个交互实验',
     heroTitle: '图解大语言模型',
     heroStudio: 'GRAPHIA AI · 原理解析工坊',
     heroDesc: '通过可实时调节参数的交互实验，直观拆解词元采样、注意力路由、缓存压缩与强化推理。',
-    heroAxis: '主轴 // 张量与注意力',
-    heroLatent: '潜空间 // 576—32768 维',
     heroBarDesc: '浏览全部 7 门可交互原理解析实验',
     heroDonePrefix: '已完成',
     heroStartCta: '开始实验 →',
@@ -131,7 +126,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
     bandTitle: '核心架构脉络',
     bandSub: '基础原理路径',
 
-    spreadEyebrow: '核心路径 // 01—04',
+    spreadEyebrow: '核心路径',
     spreadHeading: '从生成到架构演进',
     spreadSub: '沿着自回归采样、注意力分配、混合专家稀疏路由与多头潜注意力缓存压缩四条主线，建立现代大模型的结构直觉。',
     spreadStepsUnit: '步',
@@ -139,11 +134,10 @@ export const UI_COPY: Record<Lang, UiCopy> = {
     spreadTotalUnit: '步',
     spreadStartFirst: '从第一课开始',
     spreadContinue: (title) => `继续：${title}`,
-    spreadFigPrefix: '图',
     spreadDone: '已完成 ✓',
     spreadStepsCount: (n) => `${n} 个步骤`,
 
-    catalogEyebrow: '第二部分 // 全部课程',
+    catalogEyebrow: '全部课程',
     catalogHeading: '全部交互实验',
     catalogAll: '全部课程',
     catalogFilterAria: '筛选课程',
@@ -157,13 +151,13 @@ export const UI_COPY: Record<Lang, UiCopy> = {
     catalogHoverCta: '进入 →',
 
     footerBrand: 'GRAPHIA AI // 原理解析实验室',
-    footerModules: (n) => `${String(n).padStart(2, '0')} 个交互实验`,
+    footerModules: (n) => `${n} 个交互实验`,
     footerTop: '返回顶部',
 
     drawerTitle: '实验目录',
     drawerClose: '关闭',
     drawerCloseAria: '关闭实验目录',
-    drawerModules: (n) => `共 ${String(n).padStart(2, '0')} 门实验`,
+    drawerModules: (n) => `共 ${n} 门实验`,
     drawerCompleted: '已完成',
     drawerDoneBadge: '已完成',
     drawerStepBadge: (cur, total) => `第 ${cur}/${total} 步`,
@@ -212,53 +206,50 @@ export const UI_COPY: Record<Lang, UiCopy> = {
     indexBtnPrefix: 'LABS',
     indexBtnAria: (done, total) => `Open lab index, ${done} of ${total} completed`,
 
-    heroSerial: 'MONOGRAPH // 07 INTERACTIVE LABS',
+    heroSerial: 'MONOGRAPH // 7 INTERACTIVE LABS',
     heroTitle: 'Visualizing LLMs',
     heroStudio: 'GRAPHIA AI · MECHANISM STUDIO',
     heroDesc: 'Interactive experiments with live parameters to demystify token sampling, attention routing, KV compression, and RL reasoning.',
-    heroAxis: 'AXIS // TENSOR & ATTENTION',
-    heroLatent: 'LATENT // 576—32768 DIM',
     heroBarDesc: 'Explore all 7 interactive LLM mechanism labs',
     heroDonePrefix: 'DONE',
     heroStartCta: 'Start Lab →',
 
-    bandCode: 'SECTION 01',
+    bandCode: 'PART ONE',
     bandTitle: 'Core Mechanisms',
     bandSub: 'ARCHITECTURE',
 
-    spreadEyebrow: 'PATHWAY // 01—04',
+    spreadEyebrow: 'PATHWAY',
     spreadHeading: 'From Generation to Scale',
     spreadSub: 'Follow autoregressive sampling, attention weighting, MoE sparse routing, and MLA latent compression to build end-to-end intuition.',
     spreadStepsUnit: 'STEPS',
     spreadTotalLabel: 'CORE LAB STEPS',
     spreadTotalUnit: 'STEPS',
-    spreadStartFirst: 'Start Lesson 01',
+    spreadStartFirst: 'Start Lesson 1',
     spreadContinue: (title) => `Continue: ${title}`,
-    spreadFigPrefix: 'FIG.',
     spreadDone: 'Done ✓',
     spreadStepsCount: (n) => `${n} steps`,
 
-    catalogEyebrow: 'SECTION 02 // ALL MODULES',
+    catalogEyebrow: 'ALL MODULES',
     catalogHeading: 'All Interactive Labs',
     catalogAll: 'All Labs',
     catalogFilterAria: 'Filter labs',
     catalogProgress: 'Progress',
     catalogCardDone: 'Done',
     catalogCardStep: (cur, total) => `Step ${cur}/${total}`,
-    catalogCardSteps: (total) => `${String(total).padStart(2, '0')} STEPS`,
+    catalogCardSteps: (total) => `${total} STEPS`,
     catalogReview: 'Review Lab',
     catalogContinue: 'Resume Lab',
     catalogEnter: 'Open Lab',
     catalogHoverCta: 'LAUNCH →',
 
     footerBrand: 'GRAPHIA AI // MECHANISM LAB',
-    footerModules: (n) => `${String(n).padStart(2, '0')} INTERACTIVE MODULES`,
+    footerModules: (n) => `${n} INTERACTIVE MODULES`,
     footerTop: 'TOP',
 
     drawerTitle: 'LAB INDEX',
     drawerClose: 'ESC',
     drawerCloseAria: 'Close lab index',
-    drawerModules: (n) => `MODULES // ${String(n).padStart(2, '0')}`,
+    drawerModules: (n) => `MODULES // ${n}`,
     drawerCompleted: 'COMPLETED',
     drawerDoneBadge: 'DONE',
     drawerStepBadge: (cur, total) => `STEP ${cur}/${total}`,

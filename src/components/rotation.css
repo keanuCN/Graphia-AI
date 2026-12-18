@@ -1,0 +1,160 @@
+.flow-lesson.rope-lesson {
+  display: grid;
+  align-items: center;
+  color: var(--fg-primary);
+  gap: 18px;
+  width: min(100%, 670px);
+  container-type: inline-size;
+}
+.rope-tools {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.rope-tools label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  text-align: left;
+  font: 13px var(--font-mono);
+  color: var(--fg-muted);
+}
+.rope-tools b {
+  color: var(--accent-secondary);
+}
+.rope-tools input {
+  width: 100%;
+  min-width: 0;
+  grid-row: 2;
+  grid-column: 1 / -1;
+  accent-color: var(--accent-secondary);
+  cursor: pointer;
+}
+.rope-board {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 16px;
+  font: 14px/1.45 var(--font-mono);
+}
+.rope-board svg {
+  width: 100%;
+  margin: auto;
+  max-width: 320px;
+}
+.rope-readout {
+  background: var(--bg-panel);
+  border: 1px solid var(--hairline-strong);
+  padding: 14px 16px;
+}
+.rope-position {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  padding-block: 8px;
+}
+.rope-position span,
+.rope-formula small,
+.rope-score small {
+  color: var(--fg-muted);
+}
+.rope-formula {
+  padding-block: 12px;
+  margin-block: 6px 10px;
+  border-block: 1px solid var(--hairline);
+  display: grid;
+  gap: 5px;
+  text-align: left;
+}
+.rope-score p,
+.rope-score small {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rope-score strong {
+  color: var(--accent-tertiary);
+  font-size: 1.2em;
+}
+.rope-score div {
+  position: relative;
+  margin: 12px 4px 6px;
+  height: 7px;
+  background: linear-gradient(
+    to right,
+    var(--hairline) 49.5%,
+    var(--fg-muted) 49.5% 50.5%,
+    var(--hairline) 50.5%
+  );
+}
+.rope-score i {
+  position: absolute;
+  height: 100%;
+  background: var(--accent-tertiary);
+  opacity: 0.65;
+}
+.rope-score div b {
+  position: absolute;
+  width: 12px;
+  height: 14px;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--bg-ground);
+  background: var(--accent-tertiary);
+}
+@container (max-width: 525px) {
+  .rope-tools {
+    gap: 8px;
+  }
+  .rope-tools label {
+    font-size: 11px;
+  }
+  .rope-board {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .rope-board svg {
+    max-width: 200px;
+  }
+  .rope-readout {
+    padding: 7px 14px;
+    font-size: 12px;
+  }
+  .rope-position {
+    padding-block: 2px;
+  }
+  .rope-formula {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 5px;
+    margin-block: 4px;
+    flex-wrap: wrap;
+  }
+  .rope-score div {
+    margin-top: 7px;
+    margin-bottom: 3px;
+  }
+}
+.rope-tools input {
+  appearance: none;
+  height: 6px;
+  background: var(--bg-panel);
+  border: 1px solid var(--hairline-strong);
+  margin-block: 7px;
+}
+.rope-tools input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--accent-secondary);
+  border: 1px solid var(--accent-primary);
+}
+.rope-tools input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--accent-secondary);
+  border-radius: 0;
+  border: 1px solid var(--accent-primary);
+}

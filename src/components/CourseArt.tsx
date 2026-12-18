@@ -10,8 +10,8 @@ function Tokens({ lang }: { lang: Lang }) {
         strokeDasharray="3 4"
       />
       {[
-        { x: 96, y: 92, label: lang === 'en' ? 'T_01' : '词 01', text: lang === 'en' ? 'Cats' : '小猫', active: false },
-        { x: 170, y: 74, label: lang === 'en' ? 'T_02' : '词 02', text: lang === 'en' ? 'love' : '喜欢', active: false },
+        { x: 96, y: 92, label: lang === 'en' ? 'T_1' : '词 1', text: lang === 'en' ? 'Cats' : '小猫', active: false },
+        { x: 170, y: 74, label: lang === 'en' ? 'T_2' : '词 2', text: lang === 'en' ? 'love' : '喜欢', active: false },
         { x: 244, y: 92, label: lang === 'en' ? 'NEXT' : '预测', text: '?', active: true },
       ].map((t) => (
         <g key={t.label} transform={`translate(${t.x} ${t.y})`}>
@@ -200,7 +200,7 @@ function Routing({ lang }: { lang: Lang }) {
                 fontFamily="var(--font-sans)"
                 fill={active ? '#F4F1EA' : 'var(--plate-muted)'}
               >
-                {lang === 'en' ? `EXP_0${i + 1}` : `专家 0${i + 1}`}
+                {lang === 'en' ? `EXP_${i + 1}` : `专家 ${i + 1}`}
               </text>
             </g>
           </g>
@@ -366,9 +366,6 @@ export function CourseArt({ index, lang = 'zh' }: { index: number; lang?: Lang }
           </pattern>
         </defs>
         <rect width="340" height="172" fill={`url(#pm-grid-${index})`} />
-        <text x="12" y="18" fontSize="8.5" fontFamily="var(--font-sans)" fill="var(--plate-muted)">
-          {lang === 'en' ? `FIG.0${index + 1}` : `图 0${index + 1}`}
-        </text>
         <g className="drawing">
           <Plate lang={lang} />
         </g>

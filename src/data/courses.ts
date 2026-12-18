@@ -19,11 +19,11 @@ export const lessons: Lesson[] = [
     steps: [
       [
         '输入一句话',
-        '模型先把输入切成小片段，叫作词元（Token）。这里用词来演示，实际切分也可能小到一个字的一部分。',
+        '输入先切成词元，每个词元对应一组数。看同色的数字：这个简化示例逐列取平均，用三维向量 h 表示上下文。',
       ],
       [
         '给候选词打分',
-        '模型读取左边的上下文，给词表中的每个候选项打分。这里用三个候选词和预设分数模拟这个过程。',
+        '每个候选词有一行权重。沿着彩色连线，把 h 的三个数和对应的权重分别相乘，再加起来，就得到这个词的分数 z。',
       ],
       [
         '把分数变成概率',
@@ -35,7 +35,7 @@ export const lessons: Lesson[] = [
       ],
       [
         '把结果接回输入',
-        '把抽中的词加到末尾，新句子就成了下一轮的输入。重复这个过程，直到生成结束标记或达到长度上限。',
+        '选中的词回到句尾，下一轮会把它也算进去。这里连续生成三个词元；实际模型通常在生成结束标记或达到长度上限时停止。',
       ],
     ],
   },
@@ -183,11 +183,11 @@ export const lessonsEn: Lesson[] = [
     steps: [
       [
         'Input a Prompt',
-        'The model slices input text into small units called tokens. Here we use words for clarity; real tokenizers may split sub-word pieces.',
+        'Each token has a vector. In this toy decoder, average each color across tokens to get the three components of the context vector h.',
       ],
       [
         'Score Candidate Tokens',
-        'Reading the left context, the model assigns raw logits to every candidate in the vocabulary. Here three candidates simulate this step.',
+        'Follow the colored wires. Multiply each component of h by the matching weight, then add the three products to get a score z for each word.',
       ],
       [
         'Convert Scores to Probabilities',
@@ -199,7 +199,7 @@ export const lessonsEn: Lesson[] = [
       ],
       [
         'Append and Loop',
-        'The sampled token is appended to the prompt, forming the next round of input until an end token or length limit is reached.',
+        'The selected token joins the input for the next pass. This example adds three tokens; real models typically stop at an end token or a length limit.',
       ],
     ],
   },
