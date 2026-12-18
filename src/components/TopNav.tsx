@@ -1,89 +1,86 @@
-import { Plus } from 'lucide-react';
-import type { AppView } from '../types';
+import { useEffect, useState } from 'react';
+import { Odometer, PivotMark } from './LabPrimitives';
 
-interface TopNavProps {
-  activeView: AppView;
-  onChangeView: (view: AppView) => void;
-  onOpenAddModal: () => void;
-}
+export function TopNav({
+  paper,
+  onToggleTheme,
+  doneCount,
+  totalCount,
+  inLesson,
+  onOpenDrawer,
+}: {
+  paper: boolean;
+  onToggleTheme: () => void;
+  doneCount: number;
+  totalCount: number;
+  inLesson: boolean;
+  onOpenDrawer: () => void;
+}) {
+  const [pastHero, setPastHero] = useState(false);
 
-const NAV_ITEMS: { id: AppView; label: string }[] = [
-  { id: 'lab', label: '原理画布' },
-  { id: 'models', label: '大模型拆解' },
-  { id: 'compare', label: '同屏对比' },
-  { id: 'vault', label: '知识星图' },
-];
+  useEffect(() => {
+    const onScroll = () => {
+      setPastHero(window.scrollY > Math.max(180, window.innerHeight * 0.42));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
-export function TopNav({ activeView, onChangeView, onOpenAddModal }: TopNavProps) {
+  const paddedDone = String(doneCount).padStart(2, '0');
+  const paddedTotal = String(totalCount).padStart(2, '0');
+
+  const handleBrandClick = (e: React.MouseEvent) => {
+    if (!inLesson) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   return (
-    <header className="sticky top-0 z-30 bg-[#090B10]/90 backdrop-blur-md border-b border-slate-800/80">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-13 flex items-center justify-between gap-4 sm:gap-8">
-        {/* Zone 1: Clean single wordmark */}
-        <button
-          type="button"
-          onClick={() => onChangeView('lab')}
-          className="text-base font-bold tracking-tight text-slate-100 whitespace-nowrap shrink-0 cursor-pointer hover:text-sky-400 transition-colors"
+    <header className={`pm-hud ${pastHero || inLesson ? 'is-past-hero' : ''}`} aria-label="主导航">
+      <div className="pm-hud__top">
+        <a
+          className="pm-hud__brand"
+          href="#courses"
+          onClick={handleBrandClick}
+          aria-label={inLesson ? '返回课程目录' : 'Graphia AI · 返回顶部'}
         >
-          知枢 AI
-        </button>
+          <span className="pm-hud__emblem" aria-hidden="true">
+            <PivotMark size={16} />
+          </span>
+          <span className="pm-hud__brand-text">GRAPHIA AI</span>
+        </a>
 
-        {/* Zone 2: 4 concise single-line text links */}
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium" aria-label="主导航">
-          {NAV_ITEMS.map((item) => {
-            const active = activeView === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onChangeView(item.id)}
-                aria-current={active ? 'page' : undefined}
-                className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer ${
-                  active
-                    ? 'text-sky-400 border-sky-400 font-semibold'
-                    : 'text-slate-400 border-transparent hover:text-slate-100'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Zone 3: 1 primary CTA */}
-        <div className="flex items-center shrink-0">
+        <div className="pm-hud__actions">
           <button
             type="button"
-            onClick={onOpenAddModal}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-slate-950 bg-sky-400 hover:bg-sky-300 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className={`pm-theme-switch ${paper ? 'is-paper' : ''}`}
+            onClick={onToggleTheme}
+            aria-label={paper ? '切换至深炭暗色主题' : '切换至纸墨浅色主题'}
+            aria-pressed={paper}
+            title={paper ? 'Carbon Dark' : 'Monograph Paper'}
           >
-            <Plus className="w-3.5 h-3.5" />
-            记录新知识
+            <span className="pm-theme-switch__track" aria-hidden="true">
+              <span className="pm-theme-switch__thumb" />
+            </span>
+            <span className="pm-theme-switch__label">{paper ? 'PAPER' : 'CARBON'}</span>
+          </button>
+
+          <button
+            type="button"
+            className="pm-hud__index-btn"
+            onClick={onOpenDrawer}
+            aria-label={`打开实验目录，已完成 ${doneCount} / ${totalCount} 门课程`}
+            aria-haspopup="dialog"
+          >
+            <span>LABS [</span>
+            <Odometer value={paddedDone} />
+            <span className="pm-hud__sep">/ {paddedTotal}</span>
+            <span>]</span>
           </button>
         </div>
       </div>
-
-      {/* Mobile compact single-row bar */}
-      <nav
-        className="flex md:hidden items-center justify-around border-t border-slate-800/70 px-2 py-1 bg-[#090B10]"
-        aria-label="移动端导航"
-      >
-        {NAV_ITEMS.map((item) => {
-          const active = activeView === item.id;
-          return (
-            <button
-              key={`m-${item.id}`}
-              type="button"
-              onClick={() => onChangeView(item.id)}
-              aria-current={active ? 'page' : undefined}
-              className={`px-2.5 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
-                active ? 'text-sky-400 bg-sky-500/10 font-semibold' : 'text-slate-400'
-              }`}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </nav>
     </header>
   );
 }

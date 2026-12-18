@@ -1,119 +1,89 @@
 import { useEffect, useState } from 'react';
-import { AddKnowledgeModal } from './components/AddKnowledgeModal';
-import { KnowledgeVault } from './components/KnowledgeVault';
-import { ModelTeardown } from './components/ModelTeardown';
-import { PrincipleLab } from './components/PrincipleLab';
+import { CourseHub, readProgress, saveProgress } from './components/CourseHub';
+import { IndexDrawer, type ProgressMap } from './components/IndexDrawer';
+import { FilmGrain } from './components/LabPrimitives';
 import { TopNav } from './components/TopNav';
-import { SEED_KNOWLEDGE_ITEMS } from './data/knowledgeSeed';
-import type { AppView, KnowledgeItem, LearningStatus, SimulatorId } from './types';
-import {
-  createKnowledgeItem,
-  loadVaultFromStorage,
-  saveVaultToStorage,
-  type NewKnowledgeInput,
-} from './utils/vaultStore';
+import { lessons } from './data/courses';
+import './components/courses.css';
+
+function currentLesson() {
+  return lessons.find((lesson) => location.hash === '#course/' + lesson.id);
+}
 
 export default function App() {
-  const [activeView, setActiveView] = useState<AppView>('lab');
-  const [activeSim, setActiveSim] = useState<SimulatorId>('attention');
-  const [selectedModelId, setSelectedModelId] = useState<string>('deepseek-r1');
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-
-  const [items, setItems] = useState<KnowledgeItem[]>(() =>
-    loadVaultFromStorage(SEED_KNOWLEDGE_ITEMS)
-  );
+  const [lesson, setLesson] = useState(currentLesson);
+  const [progress, setProgress] = useState<ProgressMap>(readProgress);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [paper, setPaper] = useState(() => {
+    try {
+      return localStorage.getItem('pm.polarity') === 'paper';
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
-    saveVaultToStorage(items);
-  }, [items]);
+    function navigate() {
+      const current = currentLesson();
+      if (!current && location.hash && location.hash !== '#courses') {
+        history.replaceState(history.state, '', '#courses');
+      }
+      document.title = (current?.title ?? '图解大语言模型') + ' · Graphia AI';
+      setLesson(current);
+      window.scrollTo(0, 0);
+    }
+    navigate();
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, []);
 
-  const handleSetStatus = (id: string, status: LearningStatus) => {
-    const today = new Date().toISOString().slice(0, 10);
-    setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status, updatedAt: today } : item))
-    );
+  useEffect(() => {
+    saveProgress(progress);
+  }, [progress]);
+
+  useEffect(() => {
+    document.body.classList.toggle('is-scroll-locked', drawerOpen);
+    return () => document.body.classList.remove('is-scroll-locked');
+  }, [drawerOpen]);
+
+  const toggleTheme = () => {
+    const next = !paper;
+    setPaper(next);
+    try {
+      localStorage.setItem('pm.polarity', next ? 'paper' : 'carbon');
+    } catch {
+      // Keep selection in memory
+    }
   };
 
-  const handleUpdateNote = (id: string, note: string) => {
-    const today = new Date().toISOString().slice(0, 10);
-    setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, note: note.trim(), updatedAt: today } : item))
-    );
-  };
-
-  const handleAddKnowledge = (input: NewKnowledgeInput) => {
-    const created = createKnowledgeItem(input);
-    setItems((prev) => [created, ...prev]);
-    setActiveView('vault');
-  };
-
-  const handleDeleteCustom = (id: string) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
-  };
-
-  const handleImportItems = (imported: KnowledgeItem[]) => {
-    setItems(imported);
-  };
-
-  const handleJumpToSimulator = (sim: SimulatorId) => {
-    setActiveSim(sim);
-    setActiveView('lab');
-  };
-
-  const handleOpenModel = (modelId: string) => {
-    setSelectedModelId(modelId);
-    setActiveView('models');
-  };
+  const doneCount = lessons.filter((l) => progress[l.id]?.done).length;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#090B10] text-slate-100">
+    <div className={`campus min-h-screen${paper ? ' paper' : ''}`}>
       <TopNav
-        activeView={activeView}
-        onChangeView={setActiveView}
-        onOpenAddModal={() => setIsAddModalOpen(true)}
+        paper={paper}
+        onToggleTheme={toggleTheme}
+        doneCount={doneCount}
+        totalCount={lessons.length}
+        inLesson={Boolean(lesson)}
+        onOpenDrawer={() => setDrawerOpen(true)}
       />
-
-      <main className="flex-1 w-full max-w-[1400px] mx-auto px-3 sm:px-6 py-4 flex flex-col">
-        {activeView === 'lab' && (
-          <PrincipleLab
-            activeSim={activeSim}
-            onSelectSim={setActiveSim}
-            items={items}
-            onSetStatus={handleSetStatus}
-            onUpdateNote={handleUpdateNote}
-          />
-        )}
-
-        {(activeView === 'models' || activeView === 'compare') && (
-          <ModelTeardown
-            mode={activeView === 'compare' ? 'compare' : 'single'}
-            selectedModelId={selectedModelId}
-            onSelectModel={setSelectedModelId}
-            items={items}
-            onSetStatus={handleSetStatus}
-            onJumpToSimulator={handleJumpToSimulator}
-          />
-        )}
-
-        {activeView === 'vault' && (
-          <KnowledgeVault
-            items={items}
-            onSetStatus={handleSetStatus}
-            onUpdateNote={handleUpdateNote}
-            onDeleteCustom={handleDeleteCustom}
-            onImportItems={handleImportItems}
-            onOpenSimulator={handleJumpToSimulator}
-            onOpenModel={handleOpenModel}
-            onOpenAddModal={() => setIsAddModalOpen(true)}
-          />
-        )}
+      <main className="course-main">
+        <CourseHub
+          lesson={lesson}
+          progress={progress}
+          setProgress={setProgress}
+          paper={paper}
+        />
       </main>
-
-      <AddKnowledgeModal
-        open={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        onSubmit={handleAddKnowledge}
+      <IndexDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        progress={progress}
+        activeLessonId={lesson?.id}
+        onResetProgress={() => setProgress({})}
       />
+      <FilmGrain />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 {
-  "name": "知枢 · AI 原理动画图谱",
-  "description": "个人 AI 知识学习与交互式动画演示平台，通过动态可视化拆解 Transformer、MoE、MLA、RoPE 及 OpenAI、DeepSeek、智谱、Kimi 等前沿大模型底层架构。",
+  "name": "图解大语言模型 · Graphia AI",
+  "description": "通过可操作的分步动画学习文本生成、Transformer 注意力、模型预训练、MoE、MLA、RoPE 与强化学习。",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": []
 }

@@ -1,0 +1,87 @@
+/* ==========================================================================
+   Graphia AI - Original Architectural Instrument Design System
+   Warm Carbon (#0D0E0D) / Basalt (#151715) / Signal Vermilion (#E05A33) / Brass (#E8B84B)
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces */
+  --bg-ground: #0D0E0D;
+  --bg-panel: #151715;
+  --bg-elevated: #1D201D;
+  --bg-chapter: #C94A29;
+
+  /* Original Signal & Instrument Accents */
+  --accent-primary: #E05A33;      /* Signal Vermilion */
+  --accent-primary-deep: #B83D1D;
+  --accent-secondary: #E8B84B;    /* Warm Brass / Ochre Gold */
+  --accent-tertiary: #52C49B;     /* Instrument Mint-Jade */
+  --accent-pale: #F6DFA4;
+
+  /* Warm Parchment Foreground Hierarchy */
+  --fg-primary: #F4F1EA;
+  --fg-muted: rgba(244, 241, 234, 0.70);
+  --fg-secondary: rgba(244, 241, 234, 0.45);
+  --fg-dim: rgba(244, 241, 234, 0.22);
+
+  /* Semantic Telemetry Accents */
+  --signal-pass: #52C49B;
+  --signal-fail: #EF6461;
+  --signal-warn: #E8B84B;
+
+  /* Structural 1px Hairlines */
+  --hairline: rgba(244, 241, 234, 0.12);
+  --hairline-strong: rgba(244, 241, 234, 0.28);
+  --hairline-accent: rgba(232, 184, 75, 0.48);
+
+  /* Shape Lock */
+  --radius-sharp: 0px;
+
+  /* Typography */
+  --font-display: 'Space Grotesk', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-sans: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', ui-monospace, SFMono-Regular, monospace;
+
+  /* Motion Curves */
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Layout Grid Margins */
+  --hud-pad-x: clamp(16px, 2.5vw, 36px);
+  --hud-pad-y: clamp(14px, 2vw, 24px);
+
+  /* Z-Index Scale */
+  --z-canvas: 1;
+  --z-content: 10;
+  --z-hud: 40;
+  --z-drawer-backdrop: 54;
+  --z-drawer: 55;
+  --z-grain: 60;
+}
+
+/* Warm Monograph Paper Mode (Swiss Editorial Print Light Polarity) */
+.campus.paper {
+  --bg-ground: #F3F0E8;
+  --bg-panel: #E8E3D6;
+  --bg-elevated: #FAF8F3;
+  --bg-chapter: #C24322;
+
+  --accent-primary: #C94420;
+  --accent-primary-deep: #9E3012;
+  --accent-secondary: #9A6B0E;
+  --accent-tertiary: #198763;
+  --accent-pale: #7A5208;
+
+  --fg-primary: #141413;
+  --fg-muted: rgba(20, 20, 19, 0.70);
+  --fg-secondary: rgba(20, 20, 19, 0.48);
+  --fg-dim: rgba(20, 20, 19, 0.22);
+
+  --signal-pass: #15805C;
+  --signal-fail: #C8322F;
+  --signal-warn: #A36E0A;
+
+  --hairline: rgba(20, 20, 19, 0.14);
+  --hairline-strong: rgba(20, 20, 19, 0.32);
+  --hairline-accent: rgba(201, 68, 32, 0.45);
+}

@@ -5,7 +5,6 @@ export interface AttentionPreset {
   /** Each token has a 4D semantic Q and K vector so dot products reflect linguistic dependencies */
   qVectors: number[][];
   kVectors: number[][];
-  highlightHint: string;
 }
 
 export const ATTENTION_PRESETS: AttentionPreset[] = [
@@ -29,7 +28,6 @@ export const ATTENTION_PRESETS: AttentionPreset[] = [
       [0.8, 0.2, 0.3, 0.9],
       [1.1, 0.3, 0.1, 1.7],
     ],
-    highlightHint: '选中「它」，观察注意力权重如何自动跨距离锁定主语「猫」与状态「饿了」。',
   },
   {
     id: 'deepseek-mla',
@@ -51,7 +49,6 @@ export const ATTENTION_PRESETS: AttentionPreset[] = [
       [0.4, 0.5, 1.6, 1.9],
       [0.3, 0.3, 1.7, 2.1],
     ],
-    highlightHint: '选中「MLA」或「显存」，查看架构关键词之间的语义强关联。',
   },
 ];
 
@@ -81,7 +78,7 @@ export interface AttentionResult {
 export function computeAttentionMatrix(
   qVectors: number[][],
   kVectors: number[][],
-  temperature = 1.0
+  temperature = 1.0,
 ): AttentionResult {
   const dim = qVectors[0]?.length || 1;
   const scale = Math.sqrt(dim);
@@ -146,60 +143,22 @@ export const MOE_EXPERT_LABELS = [
   'E8 结构输出',
 ];
 
-export interface MoeRoutingResult {
-  probabilities: number[];
-  selectedIndices: number[];
-  totalParamsB: number;
-  activeParamsB: number;
-  activeRatioPct: number;
-  computeSavedPct: number;
-}
-
-export function computeMoeRouting(
-  logits: number[],
-  topK: number,
-  useSharedExpert: boolean
-): MoeRoutingResult {
-  const totalExperts = logits.length;
-  const clampedTopK = Math.max(1, Math.min(topK, totalExperts));
-  const probs = softmax(logits, 0.85);
-
-  const indexed = probs.map((p, idx) => ({ p, idx }));
-  indexed.sort((a, b) => b.p - a.p);
-  const selectedIndices = indexed.slice(0, clampedTopK).map((x) => x.idx);
-
-  // Representative scaling modeled after DeepSeek-V3 style sparse MoE (671B scale)
-  const baseBackboneB = 15;
-  const sharedExpertB = useSharedExpert ? 12 : 0;
-  const perRoutedExpertB = 80;
-  const totalParamsB = baseBackboneB + sharedExpertB + totalExperts * perRoutedExpertB;
-  const activeParamsB = baseBackboneB + sharedExpertB + clampedTopK * (perRoutedExpertB * 0.16);
-  const activeRatioPct = Number(((activeParamsB / totalParamsB) * 100).toFixed(1));
-  const computeSavedPct = Number((100 - activeRatioPct).toFixed(1));
-
-  return {
-    probabilities: probs,
-    selectedIndices,
-    totalParamsB: Math.round(totalParamsB),
-    activeParamsB: Number(activeParamsB.toFixed(1)),
-    activeRatioPct,
-    computeSavedPct,
-  };
+/** Normalize only over the routed experts. The shared path is added separately. */
+export function computeMoeRouting(logits: number[], topK: number) {
+  const probabilities = softmax(logits, 0.85);
+  const count = Math.max(1, Math.min(Math.trunc(topK), logits.length));
+  const selectedIndices = probabilities
+    .map((_, i) => i)
+    .sort((a, b) => probabilities[b] - probabilities[a])
+    .slice(0, count);
+  const mass = selectedIndices.reduce((sum, i) => sum + probabilities[i], 0);
+  const weights = probabilities.map((p, i) => (selectedIndices.includes(i) ? p / mass : 0));
+  return { probabilities, selectedIndices, weights };
 }
 
 export type KvCacheMode = 'mha' | 'gqa' | 'mla';
 
-export interface KvCachePoint {
-  contextK: number;
-  mhaGB: number;
-  gqaGB: number;
-  mlaGB: number;
-}
-
-/**
- * Computes realistic KV Cache footprint (in GB, BF16) for a 60-layer flagship LLM
- * at batch size 1 across MHA, GQA (8 KV groups), and DeepSeek MLA (low-rank latent c_KV).
- */
+/** Illustrative KV cache in GiB: one BF16 sequence, 61 layers, excluding weights. */
 export function computeKvCacheMemoryGB(contextLengthK: number, mode: KvCacheMode): number {
   const safeK = Math.max(1, contextLengthK);
   const layers = 61;
@@ -214,82 +173,14 @@ export function computeKvCacheMemoryGB(contextLengthK: number, mode: KvCacheMode
     mla: 576,
   };
   const totalBytes = safeK * 1024 * layers * elemsPerTokenPerLayer[mode] * bytesPerElem;
-  const gb = totalBytes / (1024 ** 3);
+  const gb = totalBytes / 1024 ** 3;
   return Number(gb.toFixed(2));
 }
 
-export function generateKvCacheCurve(): KvCachePoint[] {
-  const stops = [4, 16, 32, 64, 96, 128];
-  return stops.map((contextK) => ({
-    contextK,
-    mhaGB: computeKvCacheMemoryGB(contextK, 'mha'),
-    gqaGB: computeKvCacheMemoryGB(contextK, 'gqa'),
-    mlaGB: computeKvCacheMemoryGB(contextK, 'mla'),
-  }));
-}
-
-export interface RopeState {
-  angleMDeg: number;
-  angleNDeg: number;
-  relativeDeg: number;
-  qVec: { x: number; y: number };
-  kVec: { x: number; y: number };
-  dotScore: number;
-}
-
-/**
- * Computes 2D Rotary Position Embedding rotation on complex plane.
- * Base Q and K start at angle 0 and 15 deg so relative distance (m - n) uniquely determines inner product.
- */
-export function computeRopeVectors(posM: number, posN: number, stepDeg = 18): RopeState {
-  const baseKOffsetRad = (15 * Math.PI) / 180;
+/** The key starts 15° ahead of the query. A common rotation cancels in their dot product. */
+export function computeRopeVectors(posM: number, posN: number, stepDeg = 18) {
   const angleMDeg = posM * stepDeg;
   const angleNDeg = posN * stepDeg;
-  const radM = (angleMDeg * Math.PI) / 180;
-  const radN = (angleNDeg * Math.PI) / 180 + baseKOffsetRad;
-
-  const qVec = { x: Number(Math.cos(radM).toFixed(4)), y: Number(Math.sin(radM).toFixed(4)) };
-  const kVec = { x: Number(Math.cos(radN).toFixed(4)), y: Number(Math.sin(radN).toFixed(4)) };
-  const dotScore = Number((qVec.x * kVec.x + qVec.y * kVec.y).toFixed(4));
-  const relativeDeg = Math.abs(posM - posN) * stepDeg;
-
-  return {
-    angleMDeg,
-    angleNDeg,
-    relativeDeg,
-    qVec,
-    kVec,
-    dotScore,
-  };
-}
-
-export interface ScalingPoint {
-  budget: number;
-  accuracy: number;
-}
-
-export function computeTestTimeScaling(budgetMultiplier: number, useGrpo: boolean) {
-  const clamped = Math.max(1, Math.min(16, budgetMultiplier));
-  const logGain = Math.log2(clamped); // 0 to 4
-  // Sigmoid-like diminishing returns curve inspired by o3 / R1 AIME scaling
-  const baseAcc = useGrpo ? 42 : 38;
-  const maxBonus = useGrpo ? 48 : 44;
-  const accuracy = Number((baseAcc + maxBonus * (1 - Math.exp(-0.55 * logGain))).toFixed(1));
-  const memoryOverheadPct = useGrpo ? 50 : 100; // GRPO removes Critic value model (~50% RL memory)
-  const selfCorrections = Math.min(5, Math.floor(logGain * 1.25));
-
-  const curve: ScalingPoint[] = [1, 2, 4, 8, 12, 16].map((b) => {
-    const lg = Math.log2(b);
-    return {
-      budget: b,
-      accuracy: Number((baseAcc + maxBonus * (1 - Math.exp(-0.55 * lg))).toFixed(1)),
-    };
-  });
-
-  return {
-    accuracy,
-    memoryOverheadPct,
-    selfCorrections,
-    curve,
-  };
+  const dotScore = Math.cos(((angleNDeg + 15 - angleMDeg) * Math.PI) / 180);
+  return { angleMDeg, angleNDeg, dotScore };
 }
