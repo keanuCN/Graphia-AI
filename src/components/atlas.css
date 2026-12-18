@@ -1,0 +1,191 @@
+/* Shared navigation is deliberately independent of individual lesson state. */
+.pm-hud:not([data-page='courses']),
+.pm-hud.is-past-hero {
+  background: color-mix(in srgb, var(--bg-ground) 94%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--hairline);
+}
+.atlas-nav {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(16px, 2.8vw, 48px);
+  color: var(--fg-muted);
+  pointer-events: auto;
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+.atlas-nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  position: relative;
+  min-height: 36px;
+  white-space: nowrap;
+}
+.atlas-nav a:hover,
+.atlas-nav a[aria-current] {
+  color: var(--fg-primary);
+}
+.atlas-nav a[aria-current] svg {
+  color: var(--accent-secondary);
+}
+.atlas-nav a::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--accent-primary);
+  transform: scaleX(0);
+  transition: transform 180ms var(--ease-out);
+}
+.atlas-nav a:hover::after,
+.atlas-nav a[aria-current]::after {
+  transform: scaleX(1);
+}
+.atlas {
+  max-width: 1380px;
+  width: calc(100% - var(--hud-pad-x) * 2);
+  margin: auto;
+  padding: calc(64px + 2 * var(--hud-pad-y)) 0 84px;
+}
+.atlas__mast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.atlas__mast h1 {
+  font: 700 clamp(26px, 3vw, 42px) / 1.15 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.atlas__mast a,
+.lesson-term {
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+.atlas__mast a:hover,
+.lesson-term:hover {
+  color: var(--accent-secondary);
+}
+.lesson-term {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--accent-secondary);
+  font: 12px var(--font-mono);
+}
+.drawer-sections {
+  display: none;
+}
+#act-catalog {
+  scroll-margin-top: calc(40px + 2 * var(--hud-pad-y));
+}
+@media (max-width: 1030px) {
+  .pm-hud__top .atlas-nav {
+    font-size: 13px;
+    gap: 14px;
+  }
+  .atlas-nav a svg {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .pm-hud__top {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .pm-hud .atlas-nav,
+  .drawer-sections .atlas-nav {
+    width: 100%;
+    order: 3;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: clamp(12px, 3.3vw, 14px);
+  }
+  .pm-hud[data-page='lesson'] .atlas-nav {
+    display: none;
+  }
+  .pm-hud[data-page='lesson'] ~ .pm-drawer .drawer-sections {
+    display: block;
+    padding: 4px 20px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .atlas {
+    padding-top: calc(96px + 2 * var(--hud-pad-y));
+  }
+  .atlas__mast {
+    margin-bottom: 16px;
+  }
+  .act-hero__pin .act-hero__title {
+    padding-top: calc(92px + 2 * var(--hud-pad-y));
+  }
+  .act-hero__pin .act-hero__top-row {
+    gap: 12px;
+  }
+  #act-catalog {
+    scroll-margin-top: calc(82px + 2 * var(--hud-pad-y));
+  }
+  .pm-hud[data-page='courses'] {
+    background: var(--bg-ground);
+  }
+}
+@media (max-width: 510px) {
+  .pm-hud__actions {
+    gap: 5px;
+  }
+  .pm-hud__actions button {
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  .pm-hud__brand {
+    padding-inline: 8px;
+    gap: 0;
+  }
+  .pm-hud .pm-theme-switch__label {
+    display: none;
+  }
+  .act-hero__pin .act-hero__word {
+    font-size: min(11vw, 44px);
+  }
+  .act-hero__pin .act-hero__kicker p {
+    font-size: 13px;
+  }
+  .act-hero__pin .act-hero__kicker {
+    padding-top: 0;
+  }
+  .act-hero__pin .act-hero__kicker-tag {
+    margin-bottom: 5px;
+  }
+  .act-hero__pin .act-hero__bar {
+    bottom: 54px;
+    padding-inline: 10px;
+  }
+  .act-hero__pin .pm-action-bar__metric {
+    display: none;
+  }
+}
+
+/* Leave the timeline controls and source links unobstructed in development. */
+.campus:has(.atlas) .tdbg:not(.is-open) {
+  top: calc(var(--hud-pad-y) + 2px);
+  bottom: auto;
+  left: calc(var(--hud-pad-x) + 136px);
+}
+@media (max-width: 1160px) {
+  .campus:has(.atlas) .tdbg:not(.is-open) .tdbg__toggle {
+    font-size: 0;
+    padding: 0 8px;
+    gap: 0;
+  }
+}
+@media (max-width: 767px) {
+  .campus:has(.atlas) .tdbg:not(.is-open) {
+    left: calc(var(--hud-pad-x) + 58px);
+  }
+}
+@media (max-width: 510px) {
+  .campus:has(.atlas) .tdbg:not(.is-open) {
+    left: calc(var(--hud-pad-x) + 40px);
+  }
+}

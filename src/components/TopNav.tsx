@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { UI_COPY, type Lang } from '../data/i18n';
+import { AtlasNav, type Section } from './AtlasNav';
 import { Odometer, PivotMark } from './LabPrimitives';
 
 export function TopNav({
@@ -10,6 +11,7 @@ export function TopNav({
   doneCount,
   totalCount,
   inLesson,
+  section,
   onOpenDrawer,
 }: {
   lang: Lang;
@@ -19,6 +21,7 @@ export function TopNav({
   doneCount: number;
   totalCount: number;
   inLesson: boolean;
+  section: Section;
   onOpenDrawer: () => void;
 }) {
   const [pastHero, setPastHero] = useState(false);
@@ -37,7 +40,7 @@ export function TopNav({
   const paddedTotal = String(totalCount);
 
   const handleBrandClick = (e: React.MouseEvent) => {
-    if (!inLesson) {
+    if (!inLesson && section === 'courses' && location.hash !== '#act-catalog') {
       e.preventDefault();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -46,6 +49,7 @@ export function TopNav({
   return (
     <header
       className={`pm-hud ${pastHero || inLesson ? 'is-past-hero' : ''}`}
+      data-page={inLesson ? 'lesson' : section}
       aria-label={lang === 'en' ? 'Primary navigation' : '主导航'}
     >
       <div className="pm-hud__top">
@@ -61,6 +65,7 @@ export function TopNav({
           <span className="pm-hud__brand-text">{t.brandSub}</span>
         </a>
 
+        <AtlasNav lang={lang} current={section} />
         <div className="pm-hud__actions">
           <button
             type="button"

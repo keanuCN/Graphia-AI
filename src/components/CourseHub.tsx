@@ -279,7 +279,7 @@ export function CourseHub({
         </div>
       </section>
 
-      {/* 4. HARMONIC PHASE-INTERFERENCE INTERLUDE */}
+      {/* 4. PARTICLE PRISM INTERLUDE */}
       <HarmonicInterlude paper={paper} lang={lang} />
 
       {/* 5. ALL MODULES: Flush 1px Hairline Catalog Matrix */}
@@ -396,6 +396,16 @@ export function CourseHub({
   );
 }
 
+const lessonTerms: Record<LessonId, [string, string, string]> = {
+  generation: ['token', '词元', 'Token'],
+  attention: ['attention', '注意力', 'Attention'],
+  training: ['pretraining', '预训练', 'Pretraining'],
+  moe: ['moe', '混合专家', 'MoE'],
+  mla: ['mla', '多头潜在注意力', 'MLA'],
+  rope: ['rope', '旋转位置编码', 'RoPE'],
+  rl: ['rl', '强化学习', 'Reinforcement learning'],
+};
+
 function LabStage({
   lang,
   lesson,
@@ -407,6 +417,7 @@ function LabStage({
   saved?: ProgressMap[string];
   remember: (id: LessonId, step: number, seconds: number, done: boolean) => void;
 }) {
+  const term = lessonTerms[lesson.id];
   const clock = useMemo(() => makeTimeline(lesson.steps.length, lesson.id === 'generation'), [lesson]);
   const [time, setTime] = useState(() => {
     if (!saved) return 0;
@@ -612,6 +623,9 @@ function LabStage({
               </div>
               <h2>{lesson.steps[step][0]}</h2>
               <p>{lesson.steps[step][1]}</p>
+              <a className="lesson-term" href={'#glossary/' + term[0]}>
+                {lang === 'zh' ? '查词典 · ' + term[1] : 'Glossary · ' + term[2]} ↗
+              </a>
             </div>
 
             {/* 2x2 Telemetry Grid */}

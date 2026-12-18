@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ArrowRight, Check, RotateCcw, X } from 'lucide-react';
 import { getLessons, type LessonId } from '../data/courses';
 import { UI_COPY, type Lang } from '../data/i18n';
+import { AtlasNav } from './AtlasNav';
 import { Odometer, PivotMark } from './LabPrimitives';
 
 export type ProgressMap = Record<string, { step: number; done: boolean; seconds?: number }>;
@@ -75,6 +76,9 @@ export function IndexDrawer({
           </button>
         </div>
 
+        <div className="drawer-sections" onClick={onClose}>
+          <AtlasNav lang={lang} current="courses" />
+        </div>
         <div className="pm-drawer__meta-strip">
           <span>{t.drawerModules(lessons.length)}</span>
           <span>
