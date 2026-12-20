@@ -1,4 +1,4 @@
-.flow-lesson.rl-tree {
+.lab-stage .lab-stage__panel .flow-lesson.rl-tree {
   width: min(100%, 640px);
   color: var(--fg-primary);
   display: grid;
@@ -37,7 +37,7 @@
   display: grid;
   position: relative;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-bottom: 15px;
+  margin-bottom: 18px;
 }
 .rl-op {
   background: var(--bg-panel);
@@ -58,7 +58,7 @@
 }
 .rl-rail {
   position: absolute;
-  inset: auto 12.5% -15px;
+  inset: auto 12.5% -18px;
   height: 2px;
   background: var(--hairline-strong);
 }
@@ -133,7 +133,8 @@
   left: 0;
 }
 .rl-reward {
-  margin-top: 10px;
+  padding-top: 10px;
+  min-height: 72px;
   color: var(--fg-muted);
 }
 .rl-reward b {
@@ -202,4 +203,64 @@
   background: var(--accent-secondary);
   border-radius: 0;
   border: 1px solid var(--accent-primary);
+}
+
+.rl-op[data-verdict='pass'],
+.rl-op[data-verdict='pass'] span {
+  color: var(--signal-pass);
+  border-color: var(--signal-pass);
+}
+.rl-op[data-verdict='fail'],
+.rl-op[data-verdict='fail'] span {
+  color: var(--signal-fail);
+  border-color: var(--signal-fail);
+}
+.rl-op span {
+  font-size: clamp(11px, 2.4cqw, 16px);
+  white-space: nowrap;
+}
+.rl-budget input:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.rl-leaves [data-state='pass'] .rl-node,
+.rl-leaves [data-state='fail'] .rl-node {
+  background: color-mix(in srgb, var(--branch) 12%, var(--bg-panel));
+}
+.rl-reward b {
+  display: block;
+  font-size: clamp(11px, 2.25cqw, 15px);
+  font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+@container (max-width: 385px) {
+  .rl-reward b {
+    word-spacing: -0.25em;
+  }
+}
+
+.rl-rail i b {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translate(50%, -50%);
+  color: var(--bg-ground);
+  background: var(--accent-secondary);
+  font: 700 12px/1.5 var(--font-mono);
+  padding-inline: 6px;
+  z-index: 1;
+}
+.rl-recap {
+  position: relative;
+  justify-self: center;
+  min-height: 72px;
+  padding-block: 20px 12px;
+  align-self: start;
+  font-size: clamp(14px, 3.5cqw, 19px);
+}
+.rl-recap i {
+  position: absolute;
+  bottom: 11px;
+  left: 0;
+  height: 2px;
 }

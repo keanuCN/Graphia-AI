@@ -16,7 +16,7 @@ export function makeTimeline(chapters: number, generation: boolean) {
   const count = chapters * (generation ? tokenRounds : 1);
   const boundaries = [0];
   for (let i = 0; i < count; i++) {
-    const seconds = generation ? (i < chapters ? 3.6 : 1.8) : 4.5;
+    const seconds = generation && i >= chapters ? 4.5 : 9;
     boundaries.push(Math.round((boundaries[i] + seconds) * 10) / 10);
   }
   const duration = boundaries[count];
@@ -35,4 +35,14 @@ export function makeTimeline(chapters: number, generation: boolean) {
 
 export function formatTime(seconds: number) {
   return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+}
+
+// A short replay ends on the last visible frame, not on the first
+// frame of the next operation. Match the scrubber's 10 ms resolution.
+export function replayRange(boundaries: number[], index: number, from: number, to: number) {
+  const start = boundaries[index];
+  const span = boundaries[index + 1] - start;
+  const timestamp = (part: number) => Math.ceil((start + span * part) * 100 - 1e-7) / 100;
+  const endOfLesson = to === 1 && index === boundaries.length - 2;
+  return { start: timestamp(from), stop: timestamp(to) - (endOfLesson ? 0 : 0.01) };
 }

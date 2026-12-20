@@ -22,7 +22,8 @@ import {
   ViewfinderBrackets,
 } from './LabPrimitives';
 import { Scene } from './Scene';
-import { formatTime, makeTimeline } from './motion';
+import { formatTime, makeTimeline, replayRange } from './motion';
+import { CalculationContext } from './Calculation';
 import './playhead.css';
 import { TensorHeroCanvas } from './TensorHeroCanvas';
 
@@ -42,8 +43,13 @@ export function readProgress(): ProgressMap {
     const valid: ProgressMap = {};
     for (const { id, steps } of baseLessons) {
       const entry = saved?.[id];
-      if (Number.isInteger(entry?.step) && steps[entry.step] && typeof entry.done === 'boolean')
-        valid[id] = entry;
+      if (Number.isInteger(entry?.step) && steps[entry.step] && typeof entry.done === 'boolean') {
+        // Keep the fractional position of bookmarks saved at the original tempo.
+        const seconds = typeof entry.seconds === 'number'
+          ? entry.seconds * (entry.timing === 2 ? 1 : id === 'generation' ? 2.5 : 2)
+          : undefined;
+        valid[id] = { ...entry, seconds, timing: 2 };
+      }
     }
     return valid;
   } catch {
@@ -105,7 +111,7 @@ export function CourseHub({
   const remember = useCallback((id: LessonId, step: number, seconds: number, done: boolean) => {
     setProgress((prev) => ({
       ...prev,
-      [id]: { step, seconds, done: done || !!prev[id]?.done },
+      [id]: { step, seconds, timing: 2, done: done || !!prev[id]?.done },
     }));
   }, [setProgress]);
 
@@ -425,12 +431,18 @@ function LabStage({
       return saved.seconds;
     return saved.done ? 0 : clock.boundaries[saved.step];
   });
-  const [running, setRunning] = useState(false);
+  const [stopAt, setStopAt] = useState(0);
+  const [outlet, setOutlet] = useState<HTMLDivElement | null>(null);
   const [speed, setSpeed] = useState(1);
   const [reset, setReset] = useState(0);
   const { step, progress, round, index } = clock.read(time);
   const ended = time >= clock.duration;
-  const playing = running && !ended;
+  const playing = time < stopAt && !ended;
+  const replay = (from: number, to: number) => {
+    const range = replayRange(clock.boundaries, index, from, to);
+    setTime(range.start);
+    setStopAt(range.stop);
+  };
   const t = UI_COPY[lang];
   const lessons = getLessons(lang);
   const lessonIdx = lessons.findIndex((l) => l.id === lesson.id);
@@ -443,9 +455,9 @@ function LabStage({
     let previous = performance.now();
     let frame: number;
     function tick(now: number) {
-      const delta = (Math.max(0, now - previous) * speed) / 1000;
+      const delta = (Math.min(120, Math.max(0, now - previous)) * speed) / 1000;
       previous = now;
-      setTime((t) => Math.min(clock.duration, t + delta));
+      if (!document.hidden) setTime((t) => Math.min(stopAt, t + delta));
       frame = requestAnimationFrame(tick);
     }
     const resync = () => {
@@ -457,7 +469,7 @@ function LabStage({
       cancelAnimationFrame(frame);
       document.removeEventListener('visibilitychange', resync);
     };
-  }, [playing, speed, clock]);
+  }, [playing, speed, stopAt]);
 
   // Avoid storage writes on every frame. Bookmark chapter crossings and exact pauses.
   const bookmark = playing ? clock.boundaries[index] : time;
@@ -467,12 +479,16 @@ function LabStage({
 
   const seek = useCallback(
     (seconds: number) => {
-      setRunning(false);
+      setStopAt(0);
       setTime(Math.max(0, Math.min(clock.duration, seconds)));
     },
     [clock],
   );
-  const jump = (chapter: number) => seek(clock.boundaries[round * lesson.steps.length + chapter]);
+  const jump = (chapter: number) => {
+    seek(clock.boundaries[round * lesson.steps.length + chapter]);
+    if (outlet?.parentElement) outlet.parentElement.scrollTop = 0;
+    if (window.scrollY > 0) window.scrollTo(0, 0);
+  };
   const nudge = useCallback(
     (delta: number) => {
       const target = Math.max(0, Math.min(clock.count, (ended ? clock.count : index) + delta));
@@ -482,8 +498,8 @@ function LabStage({
   );
   const toggle = useCallback(() => {
     if (ended) setTime(0);
-    setRunning(!playing);
-  }, [ended, playing]);
+    setStopAt(playing ? 0 : clock.duration);
+  }, [ended, playing, clock.duration]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -517,28 +533,32 @@ function LabStage({
           <div className="lab-stage__viewport">
             <ViewfinderBrackets variant="accent" />
             <div className="lab-stage__hud-strip">
-              <span className="lab-stage__tag">
+              <h1 className="lab-stage__tag">
                 <span className={`lab-stage__pulse ${playing ? 'is-live' : ''}`} aria-hidden="true" />
-                {playing ? t.stageAutoplay : t.stageBench}
-              </span>
+                {lesson.title}
+              </h1>
               <span className="lab-stage__counter">
                 {t.stageStepLabel} <Odometer value={paddedStep} /> / {paddedLast}
               </span>
             </div>
 
             <div className="stage">
-              <Scene
-                key={reset}
-                id={lesson.id}
-                lang={lang}
-                step={step}
-                progress={progress}
-                round={round}
-                restart={() => {
-                  setTime(0);
-                  setRunning(playing);
-                }}
-              />
+              <CalculationContext.Provider
+                value={{ outlet, progress, lang, heading: lesson.steps[step][0], replay }}
+              >
+                <Scene
+                  key={reset}
+                  id={lesson.id}
+                  lang={lang}
+                  step={step}
+                  progress={progress}
+                  round={round}
+                  restart={() => {
+                    setTime(0);
+                    setStopAt(playing ? clock.duration : 0);
+                  }}
+                />
+              </CalculationContext.Provider>
             </div>
           </div>
 
@@ -596,7 +616,7 @@ function LabStage({
           </div>
         </div>
 
-        {/* RIGHT 40%: Narrative, Spec Telemetry & Transport Controls */}
+        {/* RIGHT 40%: Calculation, Narrative & Transport Controls */}
         <div className="lab-stage__details">
           <div className="lab-stage__topbar">
             <div className="lab-stage__sku-group">
@@ -612,44 +632,13 @@ function LabStage({
           </div>
 
           <div className="lab-stage__body">
-            <div className="lab-stage__heading-group">
-              <span className="lab-stage__category">{lesson.category}</span>
-              <h1 className="lab-stage__title">{lesson.title}</h1>
-            </div>
-
-            <div className="script" aria-live="polite">
-              <div className="script__step-kicker">
-                {t.stageScriptPrefix(paddedStep)} — {lesson.steps[step][0]}
-              </div>
-              <h2>{lesson.steps[step][0]}</h2>
+            <div className="lab-focus" ref={setOutlet} />
+            <div className="script">
+              <div className="script__step-kicker">{lang === 'en' ? 'Key idea' : '这一步的原理'}</div>
               <p>{lesson.steps[step][1]}</p>
               <a className="lesson-term" href={'#glossary/' + term[0]}>
                 {lang === 'zh' ? '查词典 · ' + term[1] : 'Glossary · ' + term[2]} ↗
               </a>
-            </div>
-
-            {/* 2x2 Telemetry Grid */}
-            <div className="lab-stage__spec-grid">
-              <div className="lab-stage__spec-cell">
-                <span>{t.specModule}</span>
-                <strong>
-                  {lessonIdx + 1} / {lessons.length}
-                </strong>
-              </div>
-              <div className="lab-stage__spec-cell">
-                <span>{t.specStep}</span>
-                <strong>
-                  <Odometer value={paddedStep} /> / {paddedLast}
-                </strong>
-              </div>
-              <div className="lab-stage__spec-cell">
-                <span>{t.specStatus}</span>
-                <strong>{ended ? t.specDone : t.specInProgress}</strong>
-              </div>
-              <div className="lab-stage__spec-cell">
-                <span>{t.specPlayback}</span>
-                <strong>{t.specSpeedUnit(speed)}</strong>
-              </div>
             </div>
 
             {/* Step Sequence Manifest */}

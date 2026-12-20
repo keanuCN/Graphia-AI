@@ -1,5 +1,5 @@
 .af-grid {
-  width: min(100%, 670px);
+  width: min(100%, 695px);
   container-type: inline-size;
   font-family: var(--font-mono);
   margin: auto;
@@ -10,39 +10,56 @@
 .af-grid svg {
   width: 100%;
   display: block;
-  height: clamp(42px, 10cqw, 70px);
+  height: clamp(26px, min(7cqw, 5dvh), 52px);
+}
+.af-query,
+.af-equation {
+  display: flex;
+  align-items: center;
+  gap: clamp(3px, 1cqw, 8px);
+  font-size: clamp(11px, 2.4cqw, 15px);
+}
+.af-query {
+  margin: 0 0 10px;
+}
+.af-query span {
+  position: relative;
+  min-width: 9%;
+  padding: 3px 0;
+  background: var(--bg-elevated);
+}
+.af-query small {
+  margin-left: auto;
+  color: var(--fg-muted);
+  font-size: 0.92em;
 }
 .af-lanes {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  font-size: clamp(12px, 2.4cqw, 15px);
 }
-.af-grid .af-lanes > * {
+.af-grid .af-lanes > :not(.af-labels) {
   width: 94%;
   justify-self: center;
   border: 1px solid var(--hairline-strong);
   background: var(--bg-panel);
   padding: 0;
+  color: var(--fg-primary);
+  line-height: 1.1;
 }
-.af-grid .af-lanes button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: clamp(10px, 1.96cqw, 14px);
+.af-grid .af-lanes:not(.af-keys) button {
+  font-size: clamp(10px, 2cqw, 14px);
   font-family: var(--font-sans);
   overflow-wrap: anywhere;
   font-weight: 650;
-  min-height: 40px;
-  color: var(--fg-primary);
-  line-height: 1.15;
+  min-height: clamp(30px, 6.2cqw, 38px);
 }
-.af-grid .af-lanes button[aria-pressed='true'] {
+.af-grid .af-lanes:not(.af-keys) button[aria-pressed='true'] {
   background: var(--bg-chapter);
   color: #fff;
   border-color: transparent;
 }
 .af-grid .af-lanes button[data-muted='true'] {
-  opacity: 0.65;
+  opacity: 0.6;
 }
 .af-grid .af-lanes .af-masked {
   display: grid;
@@ -50,41 +67,99 @@
   background: repeating-linear-gradient(-45deg, var(--hairline) 0 4px, transparent 4px 9px);
   border-style: dashed;
   color: var(--fg-muted);
+  font-size: clamp(10px, 2.4cqw, 14px);
+}
+.af-keys {
+  position: relative;
+}
+.af-labels {
+  display: none;
+}
+@container (min-width:500px) {
+  .af-grid > :is(.af-lanes, svg) {
+    width: 89%;
+    margin-left: 11%;
+  }
+  .af-labels {
+    display: grid;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -12%;
+    width: 11%;
+    padding-top: 7px;
+    padding-bottom: 1px;
+    color: var(--fg-muted);
+    font: 500 clamp(11px, 2.05cqw, 13px)/1.15 var(--font-sans);
+    justify-items: end;
+    align-items: center;
+    grid-template-rows: 1fr 1.15lh 4px 1.15lh 1.15lh calc(1.15lh + 6px);
+    gap: clamp(2px, 0.55cqw, 4px);
+  }
+  .af-labels span:nth-child(4) {
+    color: var(--accent-tertiary);
+  }
+  .af-labels span:last-child {
+    color: var(--accent-secondary);
+  }
 }
 .af-grid .af-lanes .af-key {
   display: grid;
-  gap: 3px;
-  padding: 7px 0;
+  gap: clamp(2px, 0.55cqw, 4px);
+  padding: 6px 0 0;
   justify-items: center;
-  line-height: 1.25;
+  font: 500 clamp(10px, 2.45cqw, 14px)/1.15 var(--font-mono);
 }
-.af-scan {
-  position: absolute;
-  bottom: -1px;
-  height: 100%;
-  width: 1px;
-  background: var(--fg-primary);
+.af-grid .af-lanes .af-key:is([aria-pressed='true'], :hover) {
+  border-color: var(--accent-secondary);
+}
+.af-key[aria-pressed='true'] b,
+.af-equation span {
+  color: var(--accent-secondary);
 }
 .af-dims {
-  position: relative;
-  width: min(80%, 54px);
-  height: 28px;
-  display: flex;
-  align-items: end;
+  display: grid;
+  width: 84%;
   gap: 2px;
+  margin-bottom: 2px;
 }
 .af-dims span {
-  flex: 1;
+  position: relative;
+  isolation: isolate;
+  padding: 1px 0;
+  font-size: max(10px, 0.92em);
+}
+.af-dims i,
+.af-dims em,
+.af-pairs i {
+  position: absolute;
+  display: block;
+  inset: 0;
+  background: color-mix(in srgb, var(--accent-secondary) 20%, transparent);
+  transform-origin: left;
+  z-index: -1;
+}
+.af-grid :is(.af-query, .af-dims) span[data-active='true'] {
+  color: white;
+  background: var(--bg-chapter);
+}
+.af-dims em,
+.af-pairs i {
+  z-index: 0;
+  top: auto;
+  height: 2px;
+  background: var(--accent-tertiary);
 }
 .af-meter {
-  height: 5px;
-  width: 82%;
+  height: 4px;
+  width: 84%;
   background: var(--hairline);
 }
 .af-meter i {
   display: block;
   height: 100%;
   background: var(--accent-tertiary);
+  transform-origin: left;
 }
 .af-key strong,
 .af-output b {
@@ -92,24 +167,79 @@
 }
 .af-key small {
   color: var(--fg-muted);
-  font-size: 0.85em;
+  font-size: max(10px, 0.92em);
+}
+.af-share {
+  display: block;
+  width: 100%;
+  color: var(--accent-secondary);
+  padding: 3px 0;
+  border-top: 1px solid var(--hairline);
+}
+.af-share[data-active='true'] {
+  background: var(--accent-secondary);
+  color: var(--bg-ground);
 }
 .af-output {
   display: grid;
-  align-items: center;
   background: var(--bg-panel);
   border: 1px solid var(--hairline-strong);
-  min-height: 38px;
-  width: min(100%, 385px);
+  width: 99%;
   margin: auto;
-  font-size: clamp(12px, 2.4cqw, 16px);
-  font-weight: 600;
+  padding: 0 clamp(6px, 2cqw, 14px);
+  font-size: clamp(11px, 2.45cqw, 16px);
 }
-@container (max-width: 465px) {
-  .af-grid .af-lanes button {
-    font-size: 10px;
-  }
+.af-equation {
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.af-pairs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.af-pairs > div {
+  position: relative;
+  display: grid;
+  align-items: center;
+}
+.af-pairs > div[data-active='true'] {
+  background: var(--bg-chapter);
+  color: white;
+}
+.af-pairs > div[data-active='true'] b {
+  color: white;
+}
+.af-pairs small {
+  font-size: max(10px, 0.87em);
+}
+.af-sum,
+.af-pairs {
+  height: clamp(42px, 7.5cqw, 53px);
+}
+.af-sum {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+}
+.af-tape {
+  display: flex;
+  height: 6px;
+  background: var(--hairline);
+}
+.af-tape i {
+  transform-origin: left;
+  box-shadow: inset -1px 0 var(--bg-ground);
+}
+@container (max-width:405px) {
   .af-grid .af-lanes .af-key {
-    font-size: clamp(10px, 3.1cqw, 12px);
+    font-size: clamp(10px, 3cqw, 12px);
+    letter-spacing: -0.025em;
+  }
+  .af-query {
+    margin-bottom: 6px;
+  }
+  .af-equation {
+    padding: 5px 0;
   }
 }

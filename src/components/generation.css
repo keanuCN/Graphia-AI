@@ -1,3 +1,9 @@
+.gen-flow {
+  --gen-sky: #85b0ff;
+}
+.paper .gen-flow {
+  --gen-sky: #244ebd;
+}
 .gen-line {
   display: flex;
   align-items: center;
@@ -5,7 +11,7 @@
   border-block: 1px solid var(--hairline);
   font: 12px var(--font-mono);
   color: var(--accent-secondary);
-  padding: 9px 0;
+  padding: 7px 0;
   gap: 8px;
 }
 .gen-line strong {
@@ -16,9 +22,37 @@
   display: block;
   margin: auto;
   width: 100%;
-  max-height: clamp(300px, 52vh, 540px);
+  max-height: clamp(300px, calc(100dvh - 420px), 540px);
   font-family: var(--font-mono);
   overflow: visible;
+}
+.gen-choice {
+  cursor: pointer;
+}
+.gen-choice:hover .gen-board,
+.gen-choice:focus-visible .gen-board {
+  stroke: var(--accent-secondary);
+  stroke-width: 2px;
+}
+.gen-work {
+  font: 500 clamp(14px, 1.25vw, 20px) / 1.5 var(--font-mono);
+  color: var(--accent-secondary);
+  min-height: 1.5em;
+  line-height: 1.5;
+}
+.gen-flow .flow-tools button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (min-width: 1024px) and (max-height: 810px) {
+  .decoder {
+    max-height: clamp(275px, calc(100dvh - 365px), 470px);
+  }
+}
+@media (max-width: 1023px) {
+  .decoder {
+    max-height: 425px;
+  }
 }
 @media (max-width: 600px) {
   .gen-line {
@@ -28,10 +62,9 @@
     gap: 6px;
   }
   .gen-flow .flow-tools input[type='range'] {
-    width: 68px;
+    width: 64px;
   }
-}
-.gen-flow .flow-tools button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+  .gen-work {
+    font-size: 12px;
+  }
 }

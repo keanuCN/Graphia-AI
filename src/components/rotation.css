@@ -2,7 +2,7 @@
   display: grid;
   align-items: center;
   color: var(--fg-primary);
-  gap: 18px;
+  gap: clamp(10px, 1.6vh, 18px);
   width: min(100%, 670px);
   container-type: inline-size;
 }
@@ -111,15 +111,15 @@
     font-size: 11px;
   }
   .rope-board {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
     gap: 4px;
   }
   .rope-board svg {
-    max-width: 200px;
+    max-width: 174px;
   }
   .rope-readout {
-    padding: 7px 14px;
-    font-size: 12px;
+    padding: 7px;
+    font-size: clamp(11px, 3.1cqw, 13px);
   }
   .rope-position {
     padding-block: 2px;
@@ -157,4 +157,104 @@
   background: var(--accent-secondary);
   border-radius: 0;
   border: 1px solid var(--accent-primary);
+}
+
+.rope-track {
+  position: relative;
+  margin-inline: 14px;
+  height: 68px;
+  font: 12px var(--font-mono);
+}
+.rope-track::before,
+.rope-track > span {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--hairline-strong);
+  content: '';
+}
+.rope-track > i {
+  position: absolute;
+  background: var(--bg-ground);
+  font-style: normal;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--fg-muted);
+  padding: 3px;
+}
+.rope-track > i:empty {
+  background: var(--hairline-strong);
+  padding: 4px 1px;
+}
+.rope-track > span {
+  top: 61%;
+  background: color-mix(in srgb, var(--accent-tertiary) 36%, transparent);
+}
+.rope-track > span i {
+  display: block;
+  height: 100%;
+  background: var(--accent-tertiary);
+}
+.rope-track > b {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 14px;
+}
+.rope-track > b::after {
+  position: absolute;
+  left: calc(50% - 4px);
+  top: 100%;
+  content: '';
+  border-block-start: 6px solid currentColor;
+  border-inline: 4px solid transparent;
+}
+.rope-track > b:last-child {
+  bottom: 0;
+}
+.rope-track > b:last-child::after {
+  transform: rotate(180deg);
+  top: -6px;
+}
+.rope-score em {
+  position: absolute;
+  width: 18px;
+  height: 20px;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px dashed var(--accent-tertiary);
+}
+@container (max-width: 525px) {
+  .rope-track {
+    margin-inline: 9px;
+    font-size: 10px;
+    height: 60px;
+  }
+  .rope-track > b {
+    font-size: 12px;
+  }
+}
+
+@container (max-width: 525px) {
+  .rope-formula {
+    display: grid;
+    line-height: 1.5;
+    gap: 1px;
+  }
+  .rope-formula b {
+    white-space: nowrap;
+  }
+  .rope-position {
+    gap: 4px;
+  }
+  .rope-score p {
+    flex-wrap: wrap;
+  }
+}
+
+@container (max-width: 335px) {
+  .rope-pos-label {
+    display: none;
+  }
 }

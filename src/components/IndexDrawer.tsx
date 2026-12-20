@@ -5,7 +5,7 @@ import { UI_COPY, type Lang } from '../data/i18n';
 import { AtlasNav } from './AtlasNav';
 import { Odometer, PivotMark } from './LabPrimitives';
 
-export type ProgressMap = Record<string, { step: number; done: boolean; seconds?: number }>;
+export type ProgressMap = Record<string, { step: number; done: boolean; seconds?: number; timing?: 2 }>;
 
 export function IndexDrawer({
   lang,

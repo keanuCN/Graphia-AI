@@ -1,0 +1,358 @@
+/* One working surface: the drawing and these readouts share a playhead. */
+.lab-focus {
+  min-width: 0;
+  flex: none;
+}
+.calc-trace {
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.calc-trace header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.calc-trace h2 {
+  font: 650 clamp(20px, 1.8vw, 30px) / 1.32 var(--font-display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.lab-once {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: 34px;
+  padding-inline: 8px;
+  border: 1px solid var(--hairline-strong);
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+.lab-once:hover {
+  color: var(--accent-secondary);
+  border-color: currentColor;
+}
+.calc-parts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+}
+.calc-parts button {
+  padding: 10px 2px;
+  position: relative;
+  color: var(--fg-muted);
+  font-size: 13px;
+  line-height: 1.35;
+  min-height: 42px;
+  overflow-wrap: anywhere;
+  background: var(--bg-panel);
+  border-bottom: 2px solid var(--hairline-strong);
+}
+.calc-parts button:hover {
+  color: var(--fg-primary);
+  background: var(--bg-elevated);
+}
+.calc-parts [aria-current] {
+  color: var(--fg-primary);
+  background: color-mix(in srgb, var(--accent-primary) 17%, var(--bg-panel));
+  border-color: color-mix(in srgb, var(--accent-primary) 35%, var(--hairline-strong));
+}
+.calc-parts i {
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  transform-origin: 0;
+  background: var(--accent-primary);
+}
+.calc-working {
+  padding: 16px 18px 18px;
+  border: 1px solid var(--hairline);
+  border-top: 0;
+  background: linear-gradient(110deg, var(--bg-panel), var(--bg-ground));
+}
+.calc-equation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 500 clamp(16px, 1.32vw, 23px) / 1.5 var(--font-mono);
+  min-height: 60px;
+  gap: clamp(6px, 1vw, 14px);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.calc-equation > span {
+  color: var(--accent-secondary);
+  text-wrap: balance;
+}
+.calc-equation div {
+  position: relative;
+  color: var(--fg-muted);
+  flex: none;
+}
+.calc-equation div i {
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-tertiary);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 8px var(--accent-tertiary);
+}
+.calc-equation strong span {
+  display: block;
+}
+.calc-equation strong i {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+}
+.calc-equation strong {
+  position: relative;
+  color: var(--accent-tertiary);
+  font-weight: 650;
+}
+.calc-working p {
+  font-size: 15px;
+  line-height: 1.72;
+  color: var(--fg-primary);
+  min-height: 3.44em;
+  border-top: 1px solid var(--hairline);
+  padding-top: 10px;
+  margin-top: 10px;
+}
+.lab-stage .script {
+  background: none;
+  padding: 0;
+  border: none;
+}
+.lab-stage .script__step-kicker {
+  font: 600 13px var(--font-sans);
+  letter-spacing: 0;
+}
+.lab-stage .lesson-term {
+  margin-top: 7px;
+}
+.lab-stage .lab-stage__manifest {
+  margin-top: 0;
+}
+.lab-stage .lab-stage__manifest-row {
+  padding-block: 9px;
+}
+.lab-stage .lab-stage__sku {
+  font: 500 12px var(--font-mono);
+  color: var(--fg-muted);
+  letter-spacing: 0.02em;
+}
+.lab-stage .lab-stage__tag {
+  font: 600 14px var(--font-sans);
+  color: var(--fg-primary);
+  letter-spacing: 0;
+}
+.lab-stage .lab-stage__pulse {
+  background-color: var(--accent-secondary);
+}
+.lab-stage .lab-stage__pulse.is-live {
+  background-color: var(--accent-tertiary);
+}
+.lab-stage .lab-stage__hud-strip {
+  padding-block: 11px;
+}
+.lab-stage .lab-stage__step-btn {
+  padding-block: 10px;
+}
+.lab-stage .lab-stage__step-btn.is-active {
+  box-shadow: inset 0 2px 0 var(--accent-primary);
+}
+.lab-stage .step-fill {
+  transition: none;
+}
+.lab-stage .lab-stage__body {
+  gap: 18px;
+}
+.lab-stage .lab-stage__details .lab-stage__body {
+  padding-block: 20px;
+}
+.lab-stage .lab-stage__panel .stage {
+  padding-block: 14px;
+}
+.lab-stage .lab-stage__panel .flow-lesson {
+  gap: 12px;
+}
+.campus:has(.lab-stage) .tdbg:not(.is-open) {
+  top: calc(var(--hud-pad-y) + 2px);
+  bottom: auto;
+  left: calc(var(--hud-pad-x) + 136px);
+}
+@media (max-width: 1190px) {
+  .campus:has(.lab-stage) .tdbg:not(.is-open) .tdbg__toggle {
+    font-size: 0;
+    padding: 0 8px;
+    gap: 0;
+  }
+  .lab-stage .controls button,
+  .lab-stage .controls select {
+    padding-inline: 7px;
+  }
+}
+@media (min-width: 1024px) and (max-height: 810px) {
+  .lab-stage .lab-stage__panel .stage {
+    padding-block: 8px;
+  }
+  .lab-stage .lab-stage__panel .flow-lesson {
+    gap: 8px;
+  }
+  .lab-stage .lab-stage__hud-strip {
+    padding-block: 8px;
+  }
+  .lab-stage .lab-stage__topbar {
+    padding-block: 8px;
+  }
+  .lab-stage .lab-stage__body {
+    gap: 15px;
+  }
+  .lab-stage .lab-stage__actions {
+    padding-block: 10px;
+  }
+  .lab-stage .calc-trace header {
+    margin-bottom: 12px;
+  }
+  .calc-working {
+    padding-block: 10px;
+  }
+  .calc-working p {
+    font-size: 14px;
+  }
+  .calc-equation {
+    min-height: 50px;
+  }
+}
+@media (max-width: 1023px) {
+  .lab-stage .lab-stage__details,
+  .lab-stage .lab-stage__body {
+    display: contents;
+  }
+  .lab-stage .lab-stage__media {
+    order: 0;
+    border-right: 0;
+  }
+  .lab-stage .lab-stage__panel {
+    align-content: start;
+  }
+  .lab-stage .lab-stage__panel .stage {
+    padding-block: 10px;
+  }
+  .lab-stage .lab-focus {
+    order: 1;
+    padding: 12px 16px;
+  }
+  .lab-stage .lab-stage__panel .lab-stage__actions {
+    order: -1;
+    position: sticky;
+    top: calc(2 * var(--hud-pad-y) + 36px);
+    z-index: 4;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .lab-stage .script {
+    order: 3;
+    padding: 16px;
+  }
+  .lab-stage .lab-stage__manifest {
+    order: 4;
+    padding: 0 16px 18px;
+  }
+  .lab-stage .lab-stage__topbar {
+    order: 5;
+    padding: 12px 16px;
+    border-top: 1px solid var(--hairline);
+  }
+  .lab-stage .lab-stage__steps .lab-stage__step-btn {
+    padding-block: 7px;
+    align-items: center;
+  }
+  .lab-stage .lab-stage__viewport {
+    min-height: 0;
+  }
+  .calc-trace header {
+    margin-bottom: 8px;
+  }
+  .calc-trace h2 {
+    font-size: 18px;
+  }
+  .calc-parts button {
+    padding-block: 6px;
+    min-height: 34px;
+    font-size: 12px;
+  }
+  .calc-working {
+    padding: 4px 12px 8px;
+  }
+  .calc-working p {
+    min-height: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    margin-top: 3px;
+    padding-top: 6px;
+  }
+  .calc-equation {
+    font-size: 15px;
+    min-height: 42px;
+    gap: 7px;
+  }
+  .lab-stage .controls .play span {
+    display: inline;
+  }
+}
+@media (max-width: 767px) {
+  .campus:has(.lab-stage) .tdbg:not(.is-open) {
+    left: calc(var(--hud-pad-x) + 58px);
+  }
+  .lab-stage .lab-stage__panel .stage {
+    padding: 10px;
+  }
+  .lab-stage .lab-stage__panel .flow-lesson {
+    gap: 8px;
+  }
+  .lab-stage .lab-stage__hud-strip {
+    padding: 8px 14px;
+  }
+  .lab-stage .lab-stage__panel .lab-stage__actions {
+    padding: 8px 12px;
+  }
+  .lab-stage .lab-focus {
+    padding: 10px 12px;
+  }
+  .lab-stage .controls {
+    gap: 6px;
+  }
+  .lab-stage .controls button:not(.play) {
+    width: 36px;
+  }
+}
+@media (max-width: 510px) {
+  .campus:has(.lab-stage) .tdbg:not(.is-open) {
+    left: calc(var(--hud-pad-x) + 40px);
+  }
+  .calc-equation {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 350px) {
+  .campus:has(.lab-stage) .tdbg:not(.is-open) .tdbg__toggle {
+    padding: 0 4px;
+  }
+}
+
+.lab-stage__viewport .vf-bracket--tr,
+.lab-stage__viewport .vf-bracket--br {
+  right: 0;
+}
+.calc-parts button:focus-visible, .lab-once:focus-visible {
+  outline: 2px solid var(--accent-secondary);
+  outline-offset: -2px;
+}

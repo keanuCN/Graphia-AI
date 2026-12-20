@@ -1,15 +1,20 @@
 import { useMemo, useState } from 'react';
+import { Calculation, type Beat } from './Calculation';
 import { decode, weights } from './decoder';
 import { ease, mix, phase, tokenRounds, type Frame } from './motion';
 import './generation.css';
 
-const colors = ['var(--accent-secondary)', 'var(--accent-tertiary)', 'var(--accent-primary)'];
+const colors = ['var(--accent-secondary)', 'var(--accent-tertiary)', 'var(--gen-sky)'];
 const ink = 'var(--fg-primary)';
 const hair = 'var(--hairline-strong)';
 const mid = 'var(--fg-muted)';
 const panel = 'var(--bg-panel)';
-const center = (i: number, count: number) => 280 + (i - (count - 1) / 2) * 84;
-const lane = (i: number) => 103 + 177 * i;
+const center = (i: number, n: number) => 310 + (i - (n - 1) / 2) * Math.min(130, 584 / n);
+const lane = (i: number) => 110 + 200 * i;
+const feature = (j: number) => 310 + (j - 1) * 92;
+const pct = (x: number) => (100 * x).toFixed(1) + '%';
+const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+const f = (x: number) => x.toFixed(2);
 
 function Token({
   x,
@@ -28,22 +33,33 @@ function Token({
 }) {
   return (
     <g opacity={opacity} transform={`translate(${x} ${y})`}>
-      <rect x="-38" y="-16" width="76" height="32" fill={panel} stroke={color} opacity={border} />
-      <text y="6" fontWeight="650" fontSize={word.length >= 8 ? 13 : word.length > 5 ? 15 : 18} fill={color}>
+      <rect
+        x="-45"
+        y="-18"
+        width="90"
+        height="36"
+        rx="5"
+        fill={panel}
+        fillOpacity={border}
+        stroke={color}
+        strokeOpacity={border}
+      />
+      <text y="6" fontWeight="650" fontSize={word.length >= 8 ? 15 : word.length > 5 ? 17 : 20} fill={color}>
         {word}
       </text>
     </g>
   );
 }
 
-// Packets move along exactly the same cubic as the wire. Nothing keeps ticking when paused.
-function Wire({
+// The travelling label follows the same cubic as the wire. No independent CSS clocks.
+function Transfer({
   x,
   y,
   toX,
   toY,
   p,
   color,
+  label,
 }: {
   x: number;
   y: number;
@@ -51,26 +67,44 @@ function Wire({
   toY: number;
   p: number;
   color: string;
+  label?: string;
 }) {
-  const middle = (y + toY) / 2;
   const px = mix(x, toX, ease(p));
-  const py = y * (1 - p) ** 3 + 3 * middle * p * (1 - p) + toY * p ** 3;
+  const py = mix(y, toY, p * (1.5 - 1.5 * p + p * p));
+  const active = p > 0 && p < 1;
   return (
     <g>
       <path
-        d={`M${x} ${y} C${x} ${middle} ${toX} ${middle} ${toX} ${toY}`}
+        d={`M${x} ${y} C${x} ${(y + toY) / 2} ${toX} ${(y + toY) / 2} ${toX} ${toY}`}
         fill="none"
-        stroke={p > 0 && p < 1 ? color : hair}
-        strokeWidth="1.3"
+        stroke={active ? color : hair}
+        strokeWidth={active ? 2 : 1.3}
+        strokeDasharray={p === 0 ? '4 6' : undefined}
       />
-      {p > 0 && p < 1 && (
-        <g fill={color}>
-          <circle cx={px} cy={py} r="9" opacity=".2" />
-          <circle cx={px} cy={py} r="4" />
+      {active && (
+        <g transform={`translate(${px} ${py})`} fill={color}>
+          {label ? (
+            <>
+              <rect x="-25" y="-12" width="50" height="24" rx="4" fill="var(--bg-ground)" stroke={color} />
+              <text fontSize="16" y="5.5">
+                {label}
+              </text>
+            </>
+          ) : (
+            <>
+              <circle r="10" opacity=".18" />
+              <circle r="4" />
+            </>
+          )}
         </g>
       )}
     </g>
   );
+}
+
+const thirds = [0, 1, 2];
+function newDraws() {
+  return Array.from({ length: tokenRounds }, () => Math.random());
 }
 
 export function GenerationFlow({
@@ -82,8 +116,9 @@ export function GenerationFlow({
 }: Frame & { round: number; restart: () => void }) {
   const en = lang === 'en';
   const [example, select] = useState(0);
+  const [focus, setFocus] = useState(0);
   const [temps, setTemps] = useState(() => Array<number>(tokenRounds).fill(1));
-  const [draws, setDraws] = useState(() => Array.from({ length: tokenRounds }, () => Math.random()));
+  const [draws, setDraws] = useState(newDraws);
   const state = useMemo(
     () => decode(lang, example, round, temps, draws),
     [lang, example, round, temps, draws],
@@ -91,58 +126,267 @@ export function GenerationFlow({
   const { tokens, words, embeddings, hidden, logits, probabilities, pointer, choice, promptSize } = state;
   const t = step + progress;
   const temp = temps[round];
-  // Start with an unbroken prompt and give each word its own slot. In later
-  // rounds the previous result already occupies the correct slot.
-  const split = round === 0 ? ease(phase(t, 0, 0.34)) : 1;
-  const wordWidths = tokens.map((word) => (en ? (word.length + 1) * 11 : word.length * 18));
-  const sentenceStart = 280 - wordWidths.reduce((a, b) => a + b, 0) / 2;
-  const entering = round === 0 ? 1 : ease(phase(t, 0, 0.18));
-  const flight = ease(phase(t, 4.03, 4.86));
-  const returning = round < tokenRounds - 1 ? phase(t, 4.78, 5) : 0;
+  const last = round === tokenRounds - 1;
+  const split = round === 0 ? ease(phase(t, 0, 0.24)) : 1;
+  const entry = round === 0 ? 1 : ease(phase(t, 0, 0.15));
+  const flight = ease(phase(t, 4.12, 4.8));
+  const returning = last ? 0 : ease(phase(t, 4.8, 5));
+  const deck = entry * (1 - returning);
   const tokenX = (i: number) => mix(center(i, tokens.length + 1), center(i, tokens.length + 2), returning);
-  const scoreParts = [0, 1, 2].map((i) => ease(phase(t, 1 + i * 0.28, 1.31 + i * 0.28)));
-  const scales = logits.map((z) => Math.exp((z - Math.max(...logits)) / temp));
-  const den = scales.reduce((a, b) => a + b, 0);
-  const normalize = ease(phase(t, 2.45, 3));
-  const scan = ease(phase(t, 3, 3.9));
-  const marker = pointer * scan;
-  const selected = scan === 1;
-  const meanExample =
-    'h₁ = (' +
-    embeddings.map((row) => row[0]).join(' + ') +
-    ') / ' +
-    tokens.length +
-    ' ≈ ' +
-    hidden[0].toFixed(2);
-  const scoreExample =
-    'z(' +
-    words[0] +
-    ') ≈ ' +
-    weights[0]
-      .map((weight, j) => hidden[j].toFixed(2) + ' × ' + weight)
-      .slice(0, 1 + Math.floor(phase(t, 1, 1.84) * 3))
-      .join(' + ');
-  const caption = [
-    en ? 'Average the token vectors' : '对输入词向量逐维取平均',
-    en ? 'Accumulate each dot product' : '逐维相乘，再把乘积累加',
-    en ? 'Softmax · normalize the weights' : 'Softmax · 指数权重归一化',
-    en ? 'Locate the random draw' : '在概率区间中定位采样点',
-    round === tokenRounds - 1
+  const cell = Math.min(39, (tokenX(1) - tokenX(0) - 6) / 3);
+  const packedWidths = tokens.map((w) => (en ? (w.length + 1) * 12 : w.length * 20));
+  const join = en ? ' ' : '';
+  const phrase = tokens.join(join);
+  const nextWord = words[choice];
+
+  // A value is posted to the accumulator only when its packet lands.
+  const average = thirds.map((j) => phase(t, 0.46 + 0.17 * j, 0.62 + 0.17 * j));
+  const travel = thirds.map((j) => phase(t, 1 + j / 3, 1 + (j + 0.6) / 3));
+  const posting = thirds.map((j) => ease(phase(t, 1 + (j + 0.6) / 3, 1 + (j + 0.93) / 3)));
+  const products = weights.map((row) => row.map((w, j) => w * hidden[j]));
+  const column = step < 1 ? 0 : step === 1 ? Math.min(2, Math.floor(progress * 3 + 1e-9)) : 2;
+  const meanCol = average.findIndex((a) => a < 1);
+  const d = meanCol < 0 ? 2 : meanCol;
+  const values = embeddings.map((row) => row[d]);
+  const max = Math.max(...logits);
+  const scales = logits.map((z) => Math.exp((z - max) / temp));
+  const total = sum(scales);
+  const spread = ease(phase(t, 2.12, 2.36));
+  const divide = ease(phase(t, 2.48, 2.76));
+  const ruler = ease(phase(t, 2.76, 3));
+  const start = (i: number) => sum(probabilities.slice(0, i));
+  const sweep = ease(phase(t, 3.19, 3.77));
+  const marker = pointer * sweep;
+  const hit = marker < start(1) ? 0 : marker < start(2) ? 1 : 2;
+  const confirmation = ease(phase(t, 3.77, 3.96));
+  const selected = t >= 3.77;
+  const span = (i: number) => pct(start(i)) + ' – ' + pct(start(i + 1));
+  const focusWord = words[focus];
+  const runTotal = (j: number) => sum(products[focus].slice(0, j + 1));
+  const sentence = phrase + join + nextWord;
+
+  const walkthrough: Beat[][] = [
+    [
+      {
+        at: 0,
+        title: en ? 'Split' : '切开句子',
+        formula: phrase,
+        result: tokens.length + (en ? ' tokens' : ' 个词元'),
+        note: en
+          ? 'Leave a blank at the end. We will predict just one token to fill it.'
+          : '句尾空了一格。模型一次只填一格，猜猜接下来会是哪个词？',
+      },
+      {
+        at: 0.23,
+        title: en ? 'Look up' : '查向量',
+        formula: tokens[0],
+        result: embeddings[0].join(' · '),
+        note: en
+          ? 'Each token has three numbers in this toy model. Follow one color at a time.'
+          : '查表把每个词元换成三个数。相同颜色表示同一列，先跟着金色看。',
+      },
+      {
+        at: 0.46,
+        title: en ? 'Average' : '按列平均',
+        formula: f(sum(values)) + ' ÷ ' + tokens.length,
+        result: f(hidden[d]),
+        note: en
+          ? 'Column ' + (d + 1) + ': add the matching numbers and divide by the token count to get h.'
+          : '第 ' + (d + 1) + ' 列的数加起来是 ' + f(sum(values)) + '，除以词元数，填入上下文向量 h。',
+      },
+    ],
+    thirds.map((j) => ({
+      at: j / 3,
+      title: en
+        ? ['First product', 'Add second', 'Finish sum'][j]
+        : ['第一个乘积', '加第二项', '合成分数'][j],
+      formula: (j ? f(runTotal(j - 1)) + ' + ' : '') + f(hidden[j]) + ' × ' + weights[focus][j].toFixed(1),
+      result: f(runTotal(j)),
+      note: en
+        ? j === 0
+          ? 'Follow “' + focusWord + '”. Multiply the first number in h by its matching weight.'
+          : j === 1
+            ? 'Add the new product to the subtotal. Tap any candidate to follow its calculation.'
+            : 'All three products give “' +
+              focusWord +
+              '” a score of ' +
+              f(logits[focus]) +
+              '. It is not a probability yet.'
+        : j === 0
+          ? '跟算「' + focusWord + '」：把 h 的第一项和它的金色权重相乘。'
+          : j === 1
+            ? '把绿色乘积加到刚才的小计。点其他候选词也能单独跟算。'
+            : '三个乘积相加，「' + focusWord + '」得到 ' + f(logits[focus]) + ' 分。分数还不是概率。',
+    })),
+    [
+      {
+        at: 0,
+        title: en ? 'Scale' : '转为权重',
+        formula: 'exp((' + f(logits[focus]) + '−' + f(max) + ')/' + temp.toFixed(1) + ')',
+        result: scales[focus].toFixed(3),
+        note: en
+          ? 'Subtract the largest score, divide by temperature, then exponentiate. The top weight is 1.'
+          : '各分数减去最高分，除以温度，再取指数。最高分对应的权重是 1。',
+      },
+      {
+        at: 0.36,
+        title: en ? 'Add weights' : '合计权重',
+        formula: scales.map((v) => v.toFixed(3)).join(' + '),
+        result: total.toFixed(3),
+        note: en
+          ? 'All three weights share this total. It is the denominator for every candidate.'
+          : '把三个权重加起来。下一步每个词都要除以这个总数。',
+      },
+      {
+        at: 0.62,
+        title: en ? 'Share' : '算占比',
+        formula: scales[focus].toFixed(3) + ' ÷ ' + total.toFixed(3),
+        result: pct(probabilities[focus]),
+        note: en
+          ? 'The share for “' + focusWord + '” becomes its strip of the ruler. All strips total 100%.'
+          : '「' + focusWord + '」分到 ' + pct(probabilities[focus]) + '。把三段首尾拼起来，刚好占满 100%。',
+      },
+    ],
+    [
+      {
+        at: 0,
+        title: en ? 'Intervals' : '划区间',
+        formula: probabilities.map(pct).join(' + '),
+        result: '100%',
+        note: en
+          ? 'A larger share gets a wider strip. Even the smallest strip can win.'
+          : '每段的宽度就是这个词被抽中的概率。区间再短，也有机会被抽中。',
+      },
+      {
+        at: 0.19,
+        title: en ? 'Draw' : '移动指针',
+        formula: en ? 'Random draw' : '本轮随机数',
+        result: pct(pointer),
+        note: en
+          ? 'The pointer moves to the draw. It passes over candidates without selecting them yet.'
+          : '指针正在移向随机数对应的位置。途经的区间不算，停下来的位置才算。',
+      },
+      {
+        at: 0.77,
+        title: en ? 'Select' : '读出结果',
+        formula: span(choice),
+        result: nextWord,
+        note: en
+          ? 'The draw lands in this range. Draw again without changing the probabilities.'
+          : '随机数落在「' + nextWord + '」的区间。点「再抽一次」，概率不变，结果可能不同。',
+      },
+    ],
+    [
+      {
+        at: 0,
+        title: en ? 'Copy' : '取出词元',
+        formula: en ? 'Selected' : '本轮选中',
+        result: nextWord,
+        note: en
+          ? 'Only the sampled token returns to the input. Leave the other two candidates behind.'
+          : '只把抽中的「' + nextWord + '」带回输入，另外两个候选留在原处。',
+      },
+      {
+        at: 0.31,
+        title: en ? 'Append' : '接到句尾',
+        formula: tokens[tokens.length - 1] + ' + ' + nextWord,
+        result: tokens[tokens.length - 1] + join + nextWord,
+        note: en
+          ? 'Keep the original tokens in order. Put the winner into the blank on the right.'
+          : '原来的词元顺序不动，把选中的词元放到右侧空位。',
+      },
+      {
+        at: 0.76,
+        title: last ? (en ? 'Finish' : '完成生成') : en ? 'Loop' : '进入下轮',
+        formula: tokens.length + ' + 1',
+        result: tokens.length + 1 + (en ? ' tokens' : ' 个词元'),
+        note: last
+          ? en
+            ? 'Three tokens added. This demo stops here; real models may emit a stop token.'
+            : '已经生成三个新词元，示例在这里结束。真实模型还可以生成结束标记。'
+          : en
+            ? 'The new token will contribute its own three numbers to the next average.'
+            : '下一轮，新词元也会查出三个数，一起参与计算，改变后面的预测。',
+      },
+    ],
+  ];
+
+  const activeCol = step === 1 ? column : d;
+  const tip = [
+    t < 0.23
       ? en
-        ? 'Append the last token'
-        : '把最后一个词元接回原句'
+        ? 'Leave one blank'
+        : '给下一个词留个空位'
       : en
-        ? 'Feed the result back'
-        : '把选中的词元送回输入端',
+        ? 'Match colors down each column'
+        : '同色数字是一列',
+    en ? 'Tap a word to follow its score' : '点候选词，切换跟算对象',
+    en ? 'Weight ÷ total → probability' : '权重 ÷ 总权重 → 概率',
+    en ? 'The pointer picks one interval' : '看指针落在哪一段',
+    last
+      ? en
+        ? 'Finish the sentence'
+        : '读出完整句子'
+      : en
+        ? 'One more input token'
+        : '多一个词元，再算一次',
   ][step];
+  const terms = products[focus];
+  const landed = travel[column] === 1;
+  const partial = terms
+    .slice(0, column + 1)
+    .map((v) => v.toFixed(3))
+    .join(' + ');
+  const liveFormula =
+    (column ? f(runTotal(column - 1)) + ' + ' : '') + f(hidden[column]) + ' × ' + weights[focus][column];
+  const gathered = scales.slice(0, Math.min(3, 1 + Math.floor(phase(t, 2.36, 2.61) * 3)));
+  const precise = (n: number) => n.toFixed(3);
+  const scoreText = f(logits[focus]) + ' − ' + f(max);
+
+  const weightText = 'exp((' + scoreText + ') / ' + temp.toFixed(1) + ') ≈ ' + precise(scales[focus]);
+  const stageLine = [
+    t < 0.46
+      ? en
+        ? 'Predict the next token'
+        : '下一个词是什么？'
+      : 'h' +
+        ['₁', '₂', '₃'][d] +
+        ' = (' +
+        values.map((v) => v.toFixed(1)).join(' + ') +
+        ') ÷ ' +
+        tokens.length +
+        ' ≈ ' +
+        f(hidden[d]),
+    focusWord + ' : ' + (landed ? partial + ' ≈ ' + f(runTotal(column)) : liveFormula + ' = …'),
+    t < 2.36
+      ? weightText
+      : t < 2.62
+        ? gathered.map(precise).join(' + ') + ' ≈ ' + precise(sum(gathered))
+        : focusWord +
+          ' : ' +
+          precise(scales[focus]) +
+          ' ÷ ' +
+          precise(total) +
+          ' ≈ ' +
+          pct(probabilities[focus]),
+    selected
+      ? pct(pointer) + ' → ' + nextWord
+      : t < 3.19
+        ? span(focus) + ' : ' + focusWord
+        : (en ? 'Pointer' : '指针') + ' ' + pct(marker),
+    flight >= 0.95 ? sentence : phrase + join + ' ＿',
+  ][step];
+
   return (
     <div className="flow-lesson gen-flow">
+      <Calculation beats={walkthrough[step]} />
       <div className="flow-tools">
         <select
           aria-label={en ? 'Switch prompt' : '切换提示词'}
           value={example}
           onChange={(e) => {
             select(+e.target.value);
+            setFocus(0);
             restart();
           }}
         >
@@ -174,223 +418,280 @@ export function GenerationFlow({
         <span>
           {en ? 'Token' : '词元'} {round + 1} / {tokenRounds}
         </span>
-        <strong>{caption}</strong>
+        <strong>{tip}</strong>
       </div>
       <svg
-        viewBox="0 0 560 390"
+        viewBox="0 0 620 402"
         className="decoder"
         textAnchor="middle"
         fill={ink}
-        role="img"
-        aria-label={
-          (en ? 'Context: ' : '输入：') +
-          tokens.join(en ? ' ' : '') +
-          (flight > 0.98 ? (en ? ' ' + words[choice] : words[choice]) : '')
-        }
+        role="group"
+        aria-label={(en ? 'Context: ' : '输入：') + (flight > 0.98 ? sentence : phrase)}
       >
-        {tokens.map((word, i) => {
-          const x = tokenX(i);
-          const packed =
-            sentenceStart + wordWidths.slice(0, i).reduce((a, b) => a + b, 0) + wordWidths[i] / 2;
-          const p = phase(t, (round === 0 ? 0.3 : 0.08) + i * 0.08, 0.56 + i * 0.08);
-          const feed = phase(t, 0.49 + i * 0.055, 0.77 + i * 0.055);
-          const color = i < promptSize ? ink : 'var(--accent-tertiary)';
-          return (
-            <g key={i}>
-              <g opacity={round === 0 ? split : i === tokens.length - 1 ? entering : 1}>
-                <Wire x={x} y={42} toX={x} toY={74} p={p} color="var(--accent-secondary)" />
-                <Wire x={x} y={90} toX={280} toY={132} p={feed} color="var(--accent-tertiary)" />
+        <g opacity={deck}>
+          {tokens.map((word, i) => {
+            const x = tokenX(i);
+            const load = phase(t, (round ? 0 : 0.2) + i * 0.035, 0.41 + 0.012 * i);
+            return (
+              <g key={i}>
+                <g opacity={split}>
+                  <Transfer x={x} y={47} toX={x} toY={72} p={load} color={colors[0]} />
+                </g>
+                {embeddings[i].map((v, j) => {
+                  const px = x + (j - 1) * cell;
+                  const active = step === 0 && j === d;
+                  return (
+                    <g key={j} opacity={load}>
+                      <rect
+                        x={px - cell / 2 + 1}
+                        y={72}
+                        width={cell - 2}
+                        height={28}
+                        rx={3}
+                        fill={colors[j]}
+                        fillOpacity={active ? 0.3 : 0.09}
+                        stroke={colors[j]}
+                        strokeOpacity={active ? 1 : 0.4}
+                      />
+                      <text x={px} y={92} fontSize={Math.min(18, cell * 0.48)} fill={active ? ink : colors[j]}>
+                        {v.toFixed(1)}
+                      </text>
+                    </g>
+                  );
+                })}
               </g>
-              <g opacity={entering * (1 - returning)}>
-                {embeddings[i].map((v, j) => (
-                  <g key={j}>
-                    <rect
-                      x={x - 33 + j * 22}
-                      y={69}
-                      width={20}
-                      height={22}
-                      fill="var(--bg-elevated)"
-                      stroke={hair}
-                    />
-                    <rect
-                      x={x - 33 + j * 22}
-                      y={91 - 22 * v * ease(p)}
-                      width={20}
-                      height={22 * v * ease(p)}
-                      fill={colors[j]}
-                      opacity=".4"
-                    />
-                    <text x={x - 23 + j * 22} y={84} fontSize="13" opacity={ease(p)}>
-                      {v.toFixed(1).slice(1)}
-                    </text>
-                  </g>
-                ))}
-              </g>
-              <Token
-                x={mix(packed, x, split)}
-                y={26}
-                word={word}
-                color={color}
-                border={phase(split, 0.82, 1)}
-              />
+            );
+          })}
+          {embeddings.map((row, i) => (
+            <g key={i} opacity={phase(t, 0.39, 0.46) * (1 - phase(t, 0.98, 1.05))}>
+              {row.map((v, j) => {
+                if (j !== d) return null;
+                return (
+                  <Transfer
+                    key={j}
+                    x={tokenX(i) + (j - 1) * cell}
+                    y={101}
+                    toX={feature(j)}
+                    toY={148}
+                    p={average[j]}
+                    color={colors[j]}
+                    label={i === 0 ? v.toFixed(1) : undefined}
+                  />
+                );
+              })}
             </g>
-          );
-        })}
-        <g opacity={entering * phase(split, 0.82, 1) * (1 - flight)}>
-          <rect
-            x={tokenX(tokens.length) - 38}
-            y="10"
-            width="76"
-            height="32"
-            stroke="var(--accent-secondary)"
-            strokeDasharray="4 3"
-            fill={panel}
-          />
-          <text x={tokenX(tokens.length)} y="32" fill="var(--accent-secondary)" fontSize="18">
-            ?
-          </text>
-        </g>
-        <g opacity={entering * (1 - returning)}>
-          <text x="161" y="155" fontSize="16" fill={mid}>
-            h =
+          ))}
+          <text x="162" y="172" textAnchor="end" fill={mid} fontSize={17}>
+            {en ? 'Context h' : '上下文 h'}
           </text>
           {hidden.map((v, j) => {
-            const hiddenValue =
-              embeddings.reduce(
-                (sum, vec, i) => sum + vec[j] * ease(phase(t, 0.61 + i * 0.055, 0.78 + i * 0.055)),
-                0,
-              ) / tokens.length;
-            const active = t >= 1 && t < 2 && scoreParts[j] > 0 && scoreParts[j] < 1;
+            const x = feature(j);
+            const active = activeCol === j && step <= 1 && t >= 0.45;
             return (
               <g key={j}>
                 <rect
-                  x={181 + j * 67}
-                  y="131"
-                  width="64"
-                  height="36"
-                  fill={active ? 'var(--bg-elevated)' : panel}
+                  x={x - 43}
+                  y={148}
+                  width={86}
+                  height={36}
+                  rx={5}
+                  fill={panel}
                   stroke={active ? colors[j] : hair}
                   strokeWidth={active ? 2 : 1}
                 />
-                <text x={213 + j * 67} y="155" fill={colors[j]} fontSize="17">
-                  {t < 0.61 ? '·' : (t >= 1 ? v : hiddenValue).toFixed(2)}
+                <rect
+                  x={x - 42}
+                  y={149}
+                  width={84 * average[j]}
+                  height={34}
+                  rx={4}
+                  fill={colors[j]}
+                  opacity={active ? 0.22 : 0.05}
+                />
+                <text x={x} y={173} fontSize="21" fill={colors[j]}>
+                  {average[j] === 1 ? f(v) : '·'}
                 </text>
               </g>
             );
           })}
+          {words.map((_, i) => (
+            <g
+              key={i}
+              opacity={
+                (step === 0 ? phase(t, 0.72, 1) : 1) *
+                (1 - 0.75 * phase(t, 2, 2.35)) *
+                (i === focus ? 1 : 0.5)
+              }
+            >
+              <Transfer
+                x={feature(column)}
+                y={184}
+                toX={lane(i) + (column - 1) * 53}
+                toY={244}
+                p={travel[column]}
+                label={i === focus ? f(hidden[column]) : undefined}
+                color={colors[column]}
+              />
+            </g>
+          ))}
           {words.map((word, i) => {
             const x = lane(i);
-            const hit = selected && i === choice;
-            const z = weights[i].reduce((sum, k, j) => sum + k * hidden[j] * scoreParts[j], 0);
-            const expP = ease(phase(t, 2 + i * 0.07, 2.31 + i * 0.07));
-            const prob = probabilities[i];
-            const amount = mix(scales[i] * expP, prob, normalize);
+            const chosen = selected && i === choice;
+            const inspect = (step === 1 || step === 2) && i === focus;
+            const scale = probabilities[i];
+            const known = products[i].filter((_, j) => travel[j] === 1);
+            const subtotal = sum(known);
+            const bar = sum(products[i].map((p, j) => p * posting[j]));
+            const length = mix(mix(bar / 4, scales[i], spread), scale, divide);
+            const showPercent = t >= 2.73;
+            const readout =
+              step === 0
+                ? en
+                  ? 'Candidate ' + (i + 1)
+                  : '候选 ' + (i + 1)
+                : t < 2.2
+                  ? 'z ≈ ' + f(subtotal)
+                  : t < 2.5
+                    ? 'w ≈ ' + precise(scales[i])
+                    : !showPercent
+                      ? precise(scales[i]) + ' ÷ ' + precise(total)
+                      : pct(scale);
             return (
-              <g key={i}>
-                {scoreParts.map((part, j) => (
-                  <Wire
-                    key={j}
-                    x={213 + j * 67}
-                    y={167}
-                    toX={x + (j - 1) * 42}
-                    toY={207}
-                    p={part}
-                    color={colors[j]}
-                  />
-                ))}
+              <g
+                key={i}
+                className="gen-choice"
+                role="button"
+                tabIndex={0}
+                aria-pressed={focus === i}
+                aria-label={(en ? 'Trace ' : '跟算') + word}
+                onClick={() => setFocus(i)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setFocus(i);
+                  }
+                }}
+                opacity={selected && !chosen ? 1 - 0.55 * confirmation : 1}
+              >
                 <rect
-                  x={x - 82}
-                  y="207"
-                  width="164"
-                  height="111"
+                  className="gen-board"
+                  x={x - 92}
+                  y={244}
+                  width={184}
+                  height={106}
+                  rx={6}
                   fill={panel}
-                  stroke={hit ? colors[i] : hair}
-                  strokeWidth={hit ? 2 : 1}
+                  stroke={chosen ? colors[i] : inspect ? colors[0] : hair}
+                  strokeWidth={chosen || inspect ? 2 : 1}
                 />
-                {weights[i].map((weight, j) => (
-                  <text
-                    key={j}
-                    x={x + (j - 1) * 48}
-                    y={227}
-                    fontSize="15"
-                    fill={scoreParts[j] > 0 ? colors[j] : mid}
-                  >
-                    {weight.toFixed(1)}
-                  </text>
-                ))}
-                <line x1={x - 72} x2={x + 72} y1={236} y2={236} stroke={hair} />
-                <text x={x} y="258" fontSize="17" fontWeight="600">
+                <g opacity={phase(t, 0.75, 1)}>
+                  {weights[i].map((w, j) => {
+                    const active = step === 1 && column === j;
+                    const px = x + (j - 1) * 53;
+                    return (
+                      <g key={j}>
+                        <rect
+                          x={px - 25}
+                          y={250}
+                          width={50}
+                          height={24}
+                          rx={3}
+                          fill={colors[j]}
+                          opacity={active ? 0.23 : 0.04}
+                        />
+                        <text x={px} y={268} fontSize="17" fill={active ? ink : colors[j]}>
+                          {active ? '×' : ''}
+                          {w.toFixed(1)}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </g>
+                <text
+                  x={x}
+                  y={step === 0 ? mix(290, 297, phase(t, 0.65, 1)) : 297}
+                  fontSize="21"
+                  fontWeight="650"
+                >
                   {word}
                 </text>
-                <text x={x} y="284" fontSize="17" fill={t >= 2 ? colors[i] : ink}>
-                  {t < 1
-                    ? '—'
-                    : expP < 0.5
-                      ? 'z = ' + z.toFixed(2)
-                      : t < 2.46
-                        ? 'w = ' + scales[i].toFixed(2)
-                        : t < 2.92
-                          ? scales[i].toFixed(2) + ' / ' + den.toFixed(2)
-                          : (100 * prob).toFixed(1) + '%'}
+                <text
+                  x={x}
+                  y={323}
+                  fontSize={step === 0 ? 15 : t >= 2.5 && !showPercent ? 17 : 19}
+                  fill={t >= 2 ? colors[i] : step === 0 ? mid : ink}
+                >
+                  {readout}
                 </text>
-                <rect x={x - 68} y="296" width="136" height="8" fill="var(--hairline)" />
-                <rect
-                  x={x - 68}
-                  y="296"
-                  width={136 * (t < 2 ? z / 4 : mix(z / 4, amount, expP))}
-                  height="8"
-                  fill={colors[i]}
-                />
+                <rect x={x - 78} y={334} width={156} height={7} rx={3.5} fill={hair} />
+                <rect x={x - 78} y={334} width={156 * length} height={7} rx={3.5} fill={colors[i]} />
               </g>
             );
           })}
-          <rect x="21" y="342" width="518" height="13" fill="var(--hairline)" />
-          {probabilities.map((p, i) => {
-            const start = probabilities.slice(0, i).reduce((a, b) => a + b, 0);
-            const collapse = ease(phase(t, 2.7, 3.13));
-            return (
+          <g opacity={phase(t, 2.68, 2.92)}>
+            <rect x={18} y={377} width={584} height={16} rx={2} fill={hair} />
+            {probabilities.map((v, i) => (
               <rect
                 key={i}
-                x={mix(lane(i) - 68, 21 + start * 518, collapse)}
-                y={mix(296, 342, collapse)}
-                width={mix(136 * p, 518 * p, collapse)}
-                height={mix(8, 13, collapse)}
+                x={mix(lane(i) - 78, 18 + start(i) * 584, ruler)}
+                y={mix(334, 377, ruler)}
+                width={mix(156 * v, 584 * v, ruler)}
+                height={mix(7, 16, ruler)}
                 fill={colors[i]}
-                opacity={collapse * (selected && i !== choice ? 0.35 : 1)}
+                opacity={step >= 3 && i !== hit ? 0.43 : 1}
               />
-            );
-          })}
-          <g opacity={phase(t, 3, 3.16)}>
-            <path d={`M ${21 + marker * 518} 341 l -7 -12 h 14 z`} fill={ink} />
-            <text x={280} y="380" fontSize="16" fill={ink}>
-              {selected ? 'u = ' + pointer.toFixed(3) + '  →  ' + words[choice] : 'u = ' + marker.toFixed(3)}
+            ))}
+          </g>
+          <g opacity={phase(t, 3, 3.13)}>
+            <path d={`M${18 + marker * 584} 376l-8 -15h16Z`} fill={ink} />
+            <path d={`M${18 + marker * 584} 376v19`} stroke={ink} strokeWidth="2" />
+          </g>
+        </g>
+        {tokens.map((word, i) => {
+          const packed = 310 - sum(packedWidths) / 2 + sum(packedWidths.slice(0, i)) + packedWidths[i] / 2;
+          return (
+            <Token
+              key={i}
+              x={mix(packed, tokenX(i), split)}
+              y={28}
+              word={word}
+              color={i < promptSize ? ink : colors[1]}
+              border={phase(split, 0.76, 1)}
+            />
+          );
+        })}
+        <g opacity={entry * (1 - flight)}>
+          <g
+            transform={`translate(${mix(310 + sum(packedWidths) / 2 + 54, tokenX(tokens.length), split) - tokenX(tokens.length)},0)`}
+          >
+            <rect
+              x={tokenX(tokens.length) - 45}
+              y="10"
+              width="90"
+              height="36"
+              rx={5}
+              fill={panel}
+              stroke={colors[0]}
+              strokeWidth="1.5"
+              strokeDasharray="5 4"
+            />
+            <text x={tokenX(tokens.length)} y="35" fill={colors[0]} fontSize="21">
+              ?
             </text>
           </g>
-          <text x="280" y="381" fontSize="16" fill={mid} opacity={1 - phase(t, 2.92, 3)}>
-            {step === 0
-              ? t > 0.55
-                ? meanExample
-                : en
-                  ? 'Tokens → vectors → mean'
-                  : '词元 → 向量 → 均值'
-              : step === 1
-                ? scoreExample
-                : 'wᵢ = exp((zᵢ − max z) / T)    ·    pᵢ = wᵢ / Σ wⱼ'}
-          </text>
         </g>
-        {t >= 4 && (
+        {step === 4 && (
           <Token
-            x={
-              mix(lane(choice), tokenX(tokens.length), flight) +
-              Math.sin(Math.PI * flight) * Math.min(80, 520 - lane(choice))
-            }
-            y={mix(252, 26, flight)}
-            word={words[choice]}
-            color="var(--accent-tertiary)"
-            opacity={phase(t, 4, 4.12)}
+            x={mix(lane(choice), tokenX(tokens.length), flight) + Math.sin(Math.PI * flight) * 65}
+            y={mix(293, 28, flight)}
+            word={nextWord}
+            color={colors[1]}
+            opacity={phase(t, 4, 4.1)}
           />
         )}
       </svg>
+      <div className="gen-work">{stageLine}</div>
     </div>
   );
 }

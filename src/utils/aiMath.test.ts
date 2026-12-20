@@ -1,6 +1,6 @@
 import test from 'node:test';
 import { decode } from '../components/decoder';
-import { makeTimeline } from '../components/motion';
+import { makeTimeline, replayRange } from '../components/motion';
 import assert from 'node:assert/strict';
 import {
   ATTENTION_PRESETS,
@@ -84,9 +84,9 @@ test('Doubling the context doubles the KV cache within rounding tolerance', () =
 
 test('playhead visits every chapter, including all three decoding rounds, without wrapping at the end', () => {
   const clock = makeTimeline(5, true);
-  assert.equal(clock.duration, 36);
-  assert.deepEqual(clock.read(18), { index: 5, step: 0, round: 1, progress: 0 });
-  assert.deepEqual(clock.read(36), { index: 14, step: 4, round: 2, progress: 1 });
+  assert.equal(clock.duration, 90);
+  assert.deepEqual(clock.read(45), { index: 5, step: 0, round: 1, progress: 0 });
+  assert.deepEqual(clock.read(90), { index: 14, step: 4, round: 2, progress: 1 });
   for (const timeline of [clock, makeTimeline(4, false), makeTimeline(5, false)]) {
     for (let i = 0; i < timeline.count; i++) {
       const start = timeline.boundaries[i];
@@ -112,4 +112,26 @@ test('decoder appends its actual sample, and seeking back repeats the same calcu
   assert.deepEqual(first, read(0));
   assert.deepEqual(third, read(2));
   assert.ok(Math.abs(third.probabilities.reduce((a, b) => a + b, 0) - 1) < 1e-10);
+});
+
+test('a focused replay stays inside its operation on both decoder tempos and ends at the final frame', () => {
+  for (const clock of [makeTimeline(5, true), makeTimeline(4, false), makeTimeline(5, false)]) {
+    for (let i = 0; i < clock.count; i++) {
+      for (const [from, to] of [
+        [0, 1],
+        [0, 0.32],
+        [0.32, 0.65],
+        [0.65, 1],
+        [1 / 3, 2 / 3],
+      ]) {
+        const { start, stop } = replayRange(clock.boundaries, i, from, to);
+        assert.ok(stop > start);
+        assert.equal(clock.read(start).index, i);
+        assert.equal(clock.read(stop).index, i);
+        assert.ok(clock.read(start).progress + 1e-9 >= from);
+        if (to === 1 && i === clock.count - 1) assert.equal(stop, clock.duration);
+        else assert.ok(clock.read(stop).progress < to);
+      }
+    }
+  }
 });
