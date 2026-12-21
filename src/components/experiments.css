@@ -128,7 +128,7 @@
     gap: 8px;
   }
   .stage .experiment-tools select {
-    padding: 8px;
+    padding: 8px 30px 8px 10px;
   }
   .attention-map button {
     min-height: 44px;

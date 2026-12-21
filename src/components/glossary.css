@@ -152,7 +152,7 @@
 }
 .lex-signature {
   width: 24%;
-  color: var(--accent-primary);
+  color: var(--accent-primary-ink);
   flex-shrink: 0;
 }
 .lex-eyebrow,

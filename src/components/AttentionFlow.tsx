@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ATTENTION_PRESETS, computeAttentionMatrix, softmax } from '../utils/aiMath';
 import { ease, mix, phase, type Frame } from './motion';
 import { Calculation, type Beat } from './Calculation';
+import { Select } from './Select';
 import './AttentionFlow.css';
 
 const attentionDisplayByLang = {
@@ -240,21 +241,16 @@ export function AttentionFlow({ step, progress, lang }: Frame) {
     <div className="flow-lesson">
       <Calculation beats={beats[step]} />
       <div className="flow-tools">
-        <select
-          aria-label={en ? 'Switch sentence' : '切换语句'}
+        <Select
+          ariaLabel={en ? 'Switch sentence' : '切换语句'}
           value={example}
-          onChange={(e) => {
-            setExample(+e.target.value);
+          options={attentionDisplayByLang[lang].map((item, i) => ({ value: i, label: item.label }))}
+          onChange={(next) => {
+            setExample(next);
             setPicked(undefined);
-            setQuery(e.target.value === '0' ? 4 : 2);
+            setQuery(next === 0 ? 4 : 2);
           }}
-        >
-          {attentionDisplayByLang[lang].map((item, i) => (
-            <option key={item.label} value={i}>
-              {item.label}
-            </option>
-          ))}
-        </select>
+        />
         <label>
           <input
             type="checkbox"

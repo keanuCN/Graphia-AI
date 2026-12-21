@@ -29,15 +29,15 @@ function drawPrism(ctx: Ctx, r: number, angle: number, paper: boolean) {
       return { p, q, depth: (p.z + q.z) * 0.5 };
     })
     .sort((a, b) => a.depth - b.depth);
-  const edge = paper ? '#163e96' : '#e6d2a8';
+  const edge = paper ? '#102a6e' : '#c8d3e6';
   for (const { p, q, depth } of sides) {
     for (const pole of [-r, r]) {
       const light = (p.z - q.z) * 0.5 + 0.5;
       const face = ctx.createLinearGradient(p.x, pole, q.x, q.y);
       const top = pole < 0;
-      face.addColorStop(0, top ? '#b7e1ff' : '#122e80');
-      face.addColorStop(0.65, top ? '#4c86ff' : '#1d4fd8');
-      face.addColorStop(1, top ? '#143c9e' : '#9bd2ff');
+      face.addColorStop(0, top ? '#93c2f5' : '#0c2159');
+      face.addColorStop(0.65, top ? '#3562d1' : '#163a94');
+      face.addColorStop(1, top ? '#0e286b' : '#7eb2f0');
       ctx.beginPath();
       ctx.moveTo(0, pole);
       ctx.lineTo(p.x, p.y);
@@ -55,10 +55,10 @@ function drawPrism(ctx: Ctx, r: number, angle: number, paper: boolean) {
   ctx.globalAlpha = 1;
   ctx.save();
   ctx.rotate(Math.PI / 4);
-  ctx.fillStyle = paper ? '#79540c' : '#fbf4e4';
+  ctx.fillStyle = paper ? '#334155' : '#edf2fa';
   ctx.fillRect(-0.095 * r, -0.095 * r, 0.19 * r, 0.19 * r);
   ctx.restore();
-  if (!paper) halo(ctx, 0, 0, r * 0.39, r * 0.39, '#e6d2a8d0');
+  if (!paper) halo(ctx, 0, 0, r * 0.39, r * 0.39, '#c8d3e6d0');
 }
 
 // Perspective rows of dots form two continuous wave surfaces. Each row is
@@ -72,7 +72,7 @@ function makeField(ctx: Ctx, w: number, h: number, paper: boolean) {
   const span = w / 2 - gap;
   const rows = small ? 33 : 43;
   const cols = Math.max(42, Math.min(196, Math.round(span / (small ? 3.5 : 5.8))));
-  const ink = paper ? ['#2456c9', '#153c7a', '#8a6a1f'] : ['#3d75ff', '#6dbbff', '#f7eed8'];
+  const ink = paper ? ['#1a3a8a', '#0f2a59', '#475569'] : ['#2e5cd1', '#5a9be8', '#dfe6f2'];
   const dust = Array.from({ length: small ? 80 : 210 }, (_, i) => ({
     x: sin(i * 81) * w * 0.5,
     y: cos(i * 35) * h * 0.42,
@@ -91,8 +91,8 @@ function makeField(ctx: Ctx, w: number, h: number, paper: boolean) {
     ctx.globalCompositeOperation = paper ? 'source-over' : 'lighter';
     const phase = time * 0.78 + scroll * 2.3;
     const breath = (1 + cos(time * tau * 0.29)) * 0.5;
-    halo(ctx, 0, 0, r * 3.7, r * 1.95, paper ? '#3d6fe81a' : '#2f6bff38');
-    halo(ctx, 0, 0, w * 0.55, h * 0.18, paper ? '#2456c912' : '#224cf41e');
+    halo(ctx, 0, 0, r * 3.7, r * 1.95, paper ? '#1a3a8a1e' : '#1f4aa83c');
+    halo(ctx, 0, 0, w * 0.55, h * 0.18, paper ? '#14338216' : '#163a9422');
     ctx.fillStyle = ink[1];
     for (const p of dust) {
       ctx.globalAlpha = 0.22 + 0.2 * sin(phase * 1.8 + p.phase);
@@ -147,14 +147,14 @@ function makeField(ctx: Ctx, w: number, h: number, paper: boolean) {
           ctx.fillRect(x[i] - size * 0.5, y[i] - size * 0.5, size, size);
           if (!paper && focus[i] > 0.55 && (row * 43 + i - Math.floor(advance)) % 137 === 0) {
             ctx.globalAlpha = (focus[i] - 0.55) * 1.9;
-            halo(ctx, x[i], y[i], 19, 1.1, '#f7eed8df');
+            halo(ctx, x[i], y[i], 19, 1.1, '#dfe6f2df');
             halo(ctx, x[i], y[i], 12, 12, '#8fb8ff8c');
           }
         }
       }
       ctx.globalAlpha = 1;
-      halo(ctx, side * gap, 0, r * (1.5 + 0.4 * breath), r * 0.66, paper ? '#2f6bff25' : '#3c86e844');
-      halo(ctx, side * gap, 0, r * 2.4, r * 0.05, paper ? '#183e9e90' : '#e6d2a8ce');
+      halo(ctx, side * gap, 0, r * (1.5 + 0.4 * breath), r * 0.66, paper ? '#1f4aa828' : '#2b62c244');
+      halo(ctx, side * gap, 0, r * 2.4, r * 0.05, paper ? '#11286390' : '#c8d3e6ce');
     }
     ctx.globalCompositeOperation = 'source-over';
     drawPrism(ctx, r, time * 0.34 + scroll * 0.96 + hover * (pointer / w) * 0.56 + 0.38, paper);

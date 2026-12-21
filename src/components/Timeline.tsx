@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, RotateCcw } from 'lucide-react';
+import { Select } from './Select';
 import { milestones } from '../data/history';
 import type { Lang } from '../data/i18n';
 import { HistorySky } from './HistorySky';
@@ -104,7 +105,7 @@ export function Timeline({ lang, paper }: { lang: Lang; paper: boolean }) {
         className="chronicle__stage"
         ref={stage}
         onKeyDown={(e) => {
-          if (e.altKey || e.metaKey || e.ctrlKey || (e.target as Element).closest('select')) return;
+          if (e.altKey || e.metaKey || e.ctrlKey || (e.target as Element).closest('.pm-select')) return;
           if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
             e.preventDefault();
             const n = Math.max(0, Math.min(last, index + (e.key === 'ArrowLeft' ? -1 : 1)));
@@ -118,6 +119,10 @@ export function Timeline({ lang, paper }: { lang: Lang; paper: boolean }) {
           <div className="chronicle__scene-art">
             <HistorySky year={item.year} paper={paper} paused={mode === 'paused' || finished} />
           </div>
+          <span key={`wm-${item.year}`} className="chronicle__watermark" aria-hidden="true">
+            {item.year}
+          </span>
+          <div className="chronicle__scrim" aria-hidden="true" />
           <article className="chronicle__event" aria-live="polite" aria-atomic="true">
             <div className="chronicle__era">
               <span>{currentEra[lang]}</span>
@@ -189,17 +194,15 @@ export function Timeline({ lang, paper }: { lang: Lang; paper: boolean }) {
           <span className="chronicle__span">
             {milestones[0].year} — {milestones[last].year}
           </span>
-          <select
-            aria-label={en ? 'Playback speed' : '播放速度'}
+          <Select
+            ariaLabel={en ? 'Playback speed' : '播放速度'}
             value={speed}
-            onChange={(e) => setSpeed(+e.target.value)}
-          >
-            {[0.5, 1, 1.5, 2].map((s) => (
-              <option key={s} value={s}>
-                {s}×
-              </option>
-            ))}
-          </select>
+            placement="up"
+            align="right"
+            mono
+            options={[0.5, 1, 1.5, 2].map((s) => ({ value: s, label: `${s}×` }))}
+            onChange={setSpeed}
+          />
         </div>
         <div className="chronicle__years" role="group" aria-label={en ? 'Milestones' : '年代导航'} ref={rail}>
           {milestones.map((m, i) => (

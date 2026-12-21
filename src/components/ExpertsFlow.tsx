@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { MOE_TOKEN_SAMPLES, computeMoeRouting } from '../utils/aiMath';
 import { ease, mix, phase, type Frame } from './motion';
 import { Calculation, type Beat } from './Calculation';
+import { Select } from './Select';
 import './routingFlow.css';
 
 // A single, illustrative output coordinate for each expert, not model measurements.
@@ -265,17 +266,12 @@ export function ExpertsFlow({ step, progress, lang }: Frame) {
   return (
     <div className="flow-lesson routing-flow">
       <div className="flow-tools">
-        <select
+        <Select
+          ariaLabel={en ? 'Input token' : '专家输入'}
           value={sample}
-          aria-label={en ? 'Input token' : '专家输入'}
-          onChange={(e) => choose(+e.target.value)}
-        >
-          {samples[lang].map((token, i) => (
-            <option key={token} value={i}>
-              {token}
-            </option>
-          ))}
-        </select>
+          options={samples[lang].map((token, i) => ({ value: i, label: token }))}
+          onChange={choose}
+        />
         <label>
           {en ? 'Top-K' : '激活专家数'}{' '}
           <input

@@ -3,7 +3,6 @@ import { CourseHub, readProgress, saveProgress } from './components/CourseHub';
 import { IndexDrawer, type ProgressMap } from './components/IndexDrawer';
 import { FilmGrain } from './components/LabPrimitives';
 import { TopNav } from './components/TopNav';
-import { ThemeDebug } from './components/ThemeDebug';
 import { getLessons } from './data/courses';
 import { UI_COPY, type Lang } from './data/i18n';
 import './components/courses.css';
@@ -155,7 +154,6 @@ export default function App() {
         onResetProgress={() => setProgress({})}
       />
       <FilmGrain />
-      <ThemeDebug paper={paper} />
     </div>
   );
 }

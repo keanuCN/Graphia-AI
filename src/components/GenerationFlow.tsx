@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Calculation, type Beat } from './Calculation';
+import { Select } from './Select';
 import { decode, weights } from './decoder';
 import { ease, mix, phase, tokenRounds, type Frame } from './motion';
+import { GuideGeneration, generationCue, generationGuide } from './GuideGeneration';
+import { GuideCanvas } from './GuideCanvas';
 import './generation.css';
 
 const colors = ['var(--accent-secondary)', 'var(--accent-tertiary)', 'var(--gen-sky)'];
@@ -113,8 +116,10 @@ export function GenerationFlow({
   step,
   progress,
   restart,
-}: Frame & { round: number; restart: () => void }) {
+  guided,
+}: Frame & { round: number; restart: () => void; guided: boolean }) {
   const en = lang === 'en';
+  const [guess, setGuess] = useState<number>();
   const [example, select] = useState(0);
   const [focus, setFocus] = useState(0);
   const [temps, setTemps] = useState(() => Array<number>(tokenRounds).fill(1));
@@ -123,6 +128,14 @@ export function GenerationFlow({
     () => decode(lang, example, round, temps, draws),
     [lang, example, round, temps, draws],
   );
+  if (guided) {
+    const cue = round === 0 ? generationGuide[lang].steps[step] : generationCue(lang, round, step);
+    return (
+      <GuideCanvas interactive={round === 0 && step === 0} label={cue[progress < .5 ? 1 : 2]}>
+        <GuideGeneration guess={guess} onGuess={setGuess} state={state} lang={lang} round={round} step={step} progress={progress} />
+      </GuideCanvas>
+    );
+  }
   const { tokens, words, embeddings, hidden, logits, probabilities, pointer, choice, promptSize } = state;
   const t = step + progress;
   const temp = temps[round];
@@ -183,7 +196,7 @@ export function GenerationFlow({
         result: embeddings[0].join(' · '),
         note: en
           ? 'Each token has three numbers in this toy model. Follow one color at a time.'
-          : '查表把每个词元换成三个数。相同颜色表示同一列，先跟着金色看。',
+          : '查表把每个词元换成三个数。相同颜色表示同一列，先看最左边一列。',
       },
       {
         at: 0.46,
@@ -213,7 +226,7 @@ export function GenerationFlow({
               f(logits[focus]) +
               '. It is not a probability yet.'
         : j === 0
-          ? '跟算「' + focusWord + '」：把 h 的第一项和它的金色权重相乘。'
+          ? '跟算「' + focusWord + '」：把 h 的第一项和第一列的权重相乘。'
           : j === 1
             ? '把绿色乘积加到刚才的小计。点其他候选词也能单独跟算。'
             : '三个乘积相加，「' + focusWord + '」得到 ' + f(logits[focus]) + ' 分。分数还不是概率。',
@@ -381,30 +394,34 @@ export function GenerationFlow({
     <div className="flow-lesson gen-flow">
       <Calculation beats={walkthrough[step]} />
       <div className="flow-tools">
-        <select
-          aria-label={en ? 'Switch prompt' : '切换提示词'}
+        <Select
+          ariaLabel={en ? 'Switch prompt' : '切换提示词'}
           value={example}
-          onChange={(e) => {
-            select(+e.target.value);
+          options={[
+            { value: 0, label: en ? 'Cats love…' : '小猫喜欢…' },
+            { value: 1, label: en ? 'I want to…' : '我想去…' },
+          ]}
+          onChange={(next) => {
+            select(next);
+            setGuess(undefined);
             setFocus(0);
             restart();
           }}
-        >
-          <option value={0}>{en ? 'Cats love…' : '小猫喜欢…'}</option>
-          <option value={1}>{en ? 'I want to…' : '我想去…'}</option>
-        </select>
-        <label>
-          {en ? 'Temperature' : '温度'}
+        />
+        <label className="gen-temp">
+          <span>{en ? 'Temperature' : '温度'}</span>
           <input
             type="range"
+            className="gen-temp__input"
             aria-label={en ? 'Temperature' : '温度'}
             min={0.2}
             max={2}
             step={0.1}
             value={temp}
+            style={{ '--fill': `${((temp - 0.2) / 1.8) * 100}%` } as React.CSSProperties}
             onChange={(e) => setTemps(temps.map((v, i) => (i >= round ? e.target.valueAsNumber : v)))}
           />
-          <b>{temp.toFixed(1)}</b>
+          <b className="gen-temp__val">{temp.toFixed(1)}</b>
         </label>
         <button
           type="button"

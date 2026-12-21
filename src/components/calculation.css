@@ -183,20 +183,14 @@
 .lab-stage .lab-stage__panel .flow-lesson {
   gap: 12px;
 }
-.campus:has(.lab-stage) .tdbg:not(.is-open) {
-  top: calc(var(--hud-pad-y) + 2px);
-  bottom: auto;
-  left: calc(var(--hud-pad-x) + 136px);
-}
 @media (max-width: 1190px) {
-  .campus:has(.lab-stage) .tdbg:not(.is-open) .tdbg__toggle {
-    font-size: 0;
-    padding: 0 8px;
-    gap: 0;
-  }
-  .lab-stage .controls button,
-  .lab-stage .controls select {
+  .lab-stage .controls button {
     padding-inline: 7px;
+  }
+  .lab-stage .controls select {
+    min-width: 56px;
+    padding: 0 24px 0 8px;
+    background-position: right 8px center;
   }
 }
 @media (min-width: 1024px) and (max-height: 810px) {
@@ -308,9 +302,6 @@
   }
 }
 @media (max-width: 767px) {
-  .campus:has(.lab-stage) .tdbg:not(.is-open) {
-    left: calc(var(--hud-pad-x) + 58px);
-  }
   .lab-stage .lab-stage__panel .stage {
     padding: 10px;
   }
@@ -334,17 +325,8 @@
   }
 }
 @media (max-width: 510px) {
-  .campus:has(.lab-stage) .tdbg:not(.is-open) {
-    left: calc(var(--hud-pad-x) + 40px);
-  }
   .calc-equation {
     font-size: 14px;
-  }
-}
-
-@media (max-width: 350px) {
-  .campus:has(.lab-stage) .tdbg:not(.is-open) .tdbg__toggle {
-    padding: 0 4px;
   }
 }
 

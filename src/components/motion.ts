@@ -46,3 +46,14 @@ export function replayRange(boundaries: number[], index: number, from: number, t
   const endOfLesson = to === 1 && index === boundaries.length - 2;
   return { start: timestamp(from), stop: timestamp(to) - (endOfLesson ? 0 : 0.01) };
 }
+
+// Stop on the last frame of the chapter. A second press there must advance
+// rather than getting stuck replaying its last 10 ms.
+export function chapterPlay(clock: ReturnType<typeof makeTimeline>, seconds: number) {
+  const start = seconds >= clock.duration ? 0 : seconds;
+  const { index } = clock.read(start);
+  const range = replayRange(clock.boundaries, index, 0, 1);
+  return start < range.stop
+    ? { start, stop: range.stop }
+    : replayRange(clock.boundaries, index + 1, 0, 1);
+}

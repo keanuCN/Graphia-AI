@@ -1,6 +1,6 @@
 /* ==========================================================================
    Graphia AI - Original Architectural Instrument Layout Styles
-   Deep Signal Blue (#3D6FE8) / Navy Carbon (#0A0E17) / Champagne Gold (#E6D2A8) / Mint-Jade (#4FD1B0)
+   Deep Sapphire Blue (#2246A6) / Navy Carbon (#0A0E17) / Titanium Silver (#C8D3E6) / Mint-Jade (#4FD1B0)
    ========================================================================== */
 
 /* L-shaped optical viewfinder brackets (┌ ┐ └ ┘) */
@@ -477,13 +477,6 @@
   gap: 10px;
 }
 
-.act-hero__serial {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  color: var(--accent-secondary);
-}
-
 .act-hero__word {
   font-family: var(--font-display);
   font-weight: 700;
@@ -504,7 +497,7 @@
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.08em;
-  color: var(--accent-primary);
+  color: var(--accent-primary-ink);
   margin-bottom: 10px;
 }
 
@@ -580,7 +573,7 @@
   font-family: var(--font-mono);
   font-size: 11.5px;
   letter-spacing: 0.12em;
-  color: #F0E2C2;
+  color: #DFE6F2;
 }
 
 .chapter-band__word {
@@ -934,7 +927,7 @@
   background: linear-gradient(
     115deg,
     transparent 35%,
-    rgba(230, 210, 168, 0.06) 50%,
+    rgba(200, 211, 230, 0.06) 50%,
     transparent 65%
   );
   transform: translateX(-110%);
@@ -1098,7 +1091,7 @@
   --plate-surface: var(--bg-ground);
   --plate-border: var(--hairline-strong);
   --plate-line: var(--hairline-strong);
-  --plate-dot: rgba(230, 210, 168, 0.22);
+  --plate-dot: rgba(200, 211, 230, 0.22);
   --plate-ink: var(--fg-primary);
   --plate-muted: var(--fg-secondary);
   background-color: var(--plate-bg);
@@ -1319,22 +1312,58 @@
 }
 
 .stage select {
+  appearance: none;
+  -webkit-appearance: none;
   font-family: var(--font-sans);
   font-size: 13px;
+  line-height: 1;
   max-width: 100%;
+  min-height: 36px;
+  padding: 0 34px 0 12px;
+  color-scheme: dark;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75L6 6.25L10.5 1.75' stroke='%239FB0CC' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 11px 7px;
   cursor: pointer;
+}
+
+.stage select option {
+  background-color: var(--bg-elevated);
+  color: var(--fg-primary);
 }
 
 .stage button:hover,
 .stage select:hover {
   border-color: var(--accent-secondary);
+  background-color: var(--bg-elevated);
   transform: translateY(-1px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 3px 0 rgba(0, 0, 0, 0.42);
 }
 
-.stage button:active {
+.stage select:hover,
+.stage select:focus-visible {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75L6 6.25L10.5 1.75' stroke='%23DFE6F2' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.stage select:focus-visible {
+  border-color: var(--accent-secondary);
+}
+
+.stage button:active,
+.stage select:active {
   transform: translateY(1px);
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.campus.paper .stage select {
+  color-scheme: light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75L6 6.25L10.5 1.75' stroke='%23475569' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.campus.paper .stage select:hover,
+.campus.paper .stage select:focus-visible {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75L6 6.25L10.5 1.75' stroke='%2310141C' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 .tokens {
@@ -1564,7 +1593,7 @@
 }
 
 .experts .lit b {
-  color: #F0E2C2;
+  color: #DFE6F2;
 }
 
 .experts .off {
@@ -1716,7 +1745,7 @@
   font-family: var(--font-mono);
   font-size: 11px;
   letter-spacing: 0.08em;
-  color: var(--accent-primary);
+  color: var(--accent-primary-ink);
 }
 
 .lab-stage__title {
@@ -1879,13 +1908,16 @@
     transform 140ms var(--ease-out);
 }
 
-.controls button:hover:not(:disabled) {
+.controls button:hover:not(:disabled),
+.controls select:hover {
   border-color: var(--accent-secondary);
+  background-color: var(--bg-elevated);
   transform: translateY(-1px);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 3px 0 rgba(0, 0, 0, 0.38);
 }
 
-.controls button:active:not(:disabled) {
+.controls button:active:not(:disabled),
+.controls select:active {
   transform: translateY(1px);
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.32);
 }
@@ -1908,7 +1940,7 @@
   font-weight: 600;
 }
 
-.controls .play:hover {
+.controls .play:hover:not(:disabled) {
   background-color: var(--fg-primary);
   border-color: var(--fg-primary);
   color: var(--bg-ground);
@@ -1916,12 +1948,38 @@
 }
 
 .controls select {
-  padding: 0 10px;
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 64px;
+  padding: 0 28px 0 12px;
+  font-family: var(--font-mono);
+  line-height: 1;
+  color-scheme: dark;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75L6 6.25L10.5 1.75' stroke='%239FB0CC' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 10px 6px;
   cursor: pointer;
 }
 
+.controls select:hover,
+.controls select:focus-visible {
+  border-color: var(--accent-secondary);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75L6 6.25L10.5 1.75' stroke='%23DFE6F2' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.campus.paper .controls select {
+  color-scheme: light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75L6 6.25L10.5 1.75' stroke='%23475569' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+.campus.paper .controls select:hover,
+.campus.paper .controls select:focus-visible {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 1.75L6 6.25L10.5 1.75' stroke='%2310141C' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
 .controls option {
-  background-color: var(--bg-ground);
+  background-color: var(--bg-elevated);
   color: var(--fg-primary);
 }
 

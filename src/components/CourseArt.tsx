@@ -29,7 +29,7 @@ function Tokens({ lang }: { lang: Lang }) {
             y="-14"
             fontSize="8.5"
             fontFamily="var(--font-sans)"
-            fill={t.active ? '#F0E2C2' : 'var(--plate-muted)'}
+            fill={t.active ? '#DFE6F2' : 'var(--plate-muted)'}
           >
             {t.label}
           </text>

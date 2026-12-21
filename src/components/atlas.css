@@ -165,27 +165,3 @@
     display: none;
   }
 }
-
-/* Leave the timeline controls and source links unobstructed in development. */
-.campus:has(.atlas) .tdbg:not(.is-open) {
-  top: calc(var(--hud-pad-y) + 2px);
-  bottom: auto;
-  left: calc(var(--hud-pad-x) + 136px);
-}
-@media (max-width: 1160px) {
-  .campus:has(.atlas) .tdbg:not(.is-open) .tdbg__toggle {
-    font-size: 0;
-    padding: 0 8px;
-    gap: 0;
-  }
-}
-@media (max-width: 767px) {
-  .campus:has(.atlas) .tdbg:not(.is-open) {
-    left: calc(var(--hud-pad-x) + 58px);
-  }
-}
-@media (max-width: 510px) {
-  .campus:has(.atlas) .tdbg:not(.is-open) {
-    left: calc(var(--hud-pad-x) + 40px);
-  }
-}

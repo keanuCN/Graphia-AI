@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, BookOpen, ChevronDown, Columns2, Pause, Play, RotateCcw, Table2 } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Columns2, Pause, Play, RotateCcw, Table2 } from 'lucide-react';
+import { Select } from './Select';
 import type { Lang } from '../data/i18n';
 import { models, type ModelId } from '../data/models';
 import { ease, phase } from './motion';
@@ -285,10 +286,10 @@ function Budget({ en, t }: Frame) {
   );
 }
 
-const diagrams = { kimi: Routing, deepseek: Compression, astra: Video, fable: Team, neon: Budget };
+const diagrams = { routing: Routing, compression: Compression, video: Video, team: Team, budget: Budget };
 const duration = 18;
 function Diagram({ model, lang, t }: { model: Plate; lang: Lang; t: number }) {
-  const View = diagrams[model.id];
+  const View = diagrams[model.diagram];
   const step = Math.min(2, Math.floor(t));
   return (
     <div className="model-plate">
@@ -380,19 +381,26 @@ function PairDemo({ pair, lang }: { pair: Plate[]; lang: Lang }) {
           {playing ? <Pause size={15} /> : ended ? <RotateCcw size={15} /> : <Play size={15} />}
           {title}
         </button>
-        <input
-          aria-label={en ? 'Demo position' : '对比动画进度'}
-          className="model-seek"
-          min={0}
-          max={duration}
-          step={0.05}
-          value={seconds}
-          type="range"
-          onChange={(e) => {
-            setRunning(false);
-            seek(e.currentTarget.valueAsNumber);
-          }}
-        />
+        <div className="model-seek-wrap">
+          <div className="model-seek-track" aria-hidden="true">
+            <span className="model-seek-fill" style={{ width: `${(seconds / duration) * 100}%` }} />
+            <i style={{ left: '33.333%' }} />
+            <i style={{ left: '66.667%' }} />
+          </div>
+          <input
+            aria-label={en ? 'Demo position' : '对比动画进度'}
+            className="model-seek"
+            min={0}
+            max={duration}
+            step={0.05}
+            value={seconds}
+            type="range"
+            onChange={(e) => {
+              setRunning(false);
+              seek(e.currentTarget.valueAsNumber);
+            }}
+          />
+        </div>
         <span>
           0:{String(Math.floor(seconds)).padStart(2, '0')} / 0:{duration}
         </span>
@@ -418,6 +426,7 @@ export function Models({ lang }: { lang: Lang }) {
   const sources = en ? 'Primary sources' : '官方资料';
   const rows: [string, (m: Plate) => React.ReactNode][] = [
     [en ? 'Inputs' : '输入类型', (m) => m.inputs[lang]],
+    [en ? 'Release · effort' : '发布日期 · 推理档位', (m) => `${m.released} · ${m.effort}`],
     [context, (m) => m.context],
     [params, (m) => m.parameters ?? unknown],
     [en ? 'Experts · selected / routed' : '路由专家 · 选中 / 总数', (m) => m.experts ?? unknown],
@@ -435,7 +444,7 @@ export function Models({ lang }: { lang: Lang }) {
           </button>
           <button type="button" aria-pressed={all} className="model-view-all" onClick={() => setAll(true)}>
             <Table2 size={16} />
-            {en ? 'All five' : '五款总览'}
+            {en ? `All ${models.length}` : `${models.length} 款总览`}
           </button>
         </div>
         <span>{en ? 'Source snapshot' : '资料快照'} · 2026.12</span>
@@ -469,7 +478,9 @@ export function Models({ lang }: { lang: Lang }) {
                 <tr key={m.id}>
                   <th scope="row">
                     {m.name}
-                    <small>{m.maker}</small>
+                    <small>
+                      #{m.rank} · {m.maker} · {m.effort} · {m.released}
+                    </small>
                   </th>
                   <td data-col={en ? 'Inputs' : '输入类型'}>{m.inputs[lang]}</td>
                   <td data-col={context}>{m.context}</td>
@@ -498,24 +509,21 @@ export function Models({ lang }: { lang: Lang }) {
           <div className="model-deck">
             <div className="model-picker">
               {pair.map((m, i) => (
-                <label className="model-pick" key={i}>
+                <div className="model-pick" key={i}>
                   <b>{i ? 'B' : 'A'}</b>
                   <span>
-                    <small>{m.maker}</small>
-                    <select
-                      aria-label={(en ? 'Model ' : '模型 ') + (i ? 'B' : 'A')}
+                    <small>
+                      #{m.rank} · {m.maker} · {m.effort} · {m.released}
+                    </small>
+                    <Select
+                      ariaLabel={(en ? 'Model ' : '模型 ') + (i ? 'B' : 'A')}
+                      className="pm-select--display"
                       value={m.id}
-                      onChange={(e) => pick(i, e.currentTarget.value as ModelId)}
-                    >
-                      {models.map((model) => (
-                        <option value={model.id} key={model.id}>
-                          {model.name}
-                        </option>
-                      ))}
-                    </select>
+                      options={models.map((model) => ({ value: model.id, label: model.name }))}
+                      onChange={(next) => pick(i, next as ModelId)}
+                    />
                   </span>
-                  <ChevronDown size={18} />
-                </label>
+                </div>
               ))}
             </div>
             <PairDemo pair={pair} lang={lang} key={pair.map((m) => m.id).join('-')} />

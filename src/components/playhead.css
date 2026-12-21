@@ -31,8 +31,11 @@
 .stage .flow-tools :is(button, select) {
   font-size: 13px;
   min-height: 34px;
-  padding: 6px 10px;
+  padding: 6px 12px;
   max-width: 100%;
+}
+.stage .flow-tools select {
+  padding-right: 32px;
 }
 .flow-tools :is(output, b) {
   font-family: var(--font-mono);
@@ -148,7 +151,11 @@
   }
   .stage .flow-tools :is(button, select) {
     font-size: 12px;
-    padding: 5px 7px;
+    padding: 5px 8px;
+  }
+  .stage .flow-tools select {
+    padding-right: 26px;
+    background-position: right 8px center;
   }
   .lab-scrub {
     margin: 0 14px 6px;

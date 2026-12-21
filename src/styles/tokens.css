@@ -1,6 +1,6 @@
 /* ==========================================================================
    Graphia AI - Original Architectural Instrument Design System
-   Deep Signal Blue (#3D6FE8) / Navy Carbon (#0A0E17) / Champagne Gold (#E6D2A8) / Mint-Jade (#4FD1B0)
+   Deep Sapphire Blue (#2246A6) / Navy Carbon (#0A0E17) / Titanium Silver (#C8D3E6) / Mint-Jade (#4FD1B0)
    ========================================================================== */
 
 :root {
@@ -8,14 +8,15 @@
   --bg-ground: #0A0E17;
   --bg-panel: #111726;
   --bg-elevated: #182034;
-  --bg-chapter: #1F49B8;
+  --bg-chapter: #142F73;
 
   /* Signal & Instrument Accents */
-  --accent-primary: #3D6FE8;      /* Deep Signal Blue */
-  --accent-primary-deep: #2A52BF;
-  --accent-secondary: #E6D2A8;    /* Champagne Gold */
+  --accent-primary: #2246A6;      /* Deep Sapphire Blue */
+  --accent-primary-deep: #163480;
+  --accent-primary-ink: #5E87E8;  /* Readable blue for small text on dark surfaces */
+  --accent-secondary: #C8D3E6;    /* Titanium Silver */
   --accent-tertiary: #4FD1B0;     /* Instrument Mint-Jade */
-  --accent-pale: #F0E2C2;
+  --accent-pale: #DFE6F2;
 
   /* Foreground Hierarchy */
   --fg-primary: #F2F5FC;
@@ -31,7 +32,7 @@
   /* Structural 1px Hairlines */
   --hairline: rgba(242, 245, 252, 0.12);
   --hairline-strong: rgba(242, 245, 252, 0.28);
-  --hairline-accent: rgba(230, 210, 168, 0.48);
+  --hairline-accent: rgba(200, 211, 230, 0.44);
 
   /* Shape Lock */
   --radius-sharp: 0px;
@@ -64,13 +65,14 @@
   --bg-ground: #F2F4F9;
   --bg-panel: #E5E9F2;
   --bg-elevated: #FAFBFE;
-  --bg-chapter: #1F49B8;
+  --bg-chapter: #142F73;
 
-  --accent-primary: #2456C9;
-  --accent-primary-deep: #183E9E;
-  --accent-secondary: #8A6A1F;
+  --accent-primary: #1A3A8A;
+  --accent-primary-deep: #112863;
+  --accent-primary-ink: #1A3A8A;
+  --accent-secondary: #475569;
   --accent-tertiary: #198763;
-  --accent-pale: #6B5216;
+  --accent-pale: #334155;
 
   --fg-primary: #10141C;
   --fg-muted: rgba(16, 20, 28, 0.70);
@@ -83,5 +85,5 @@
 
   --hairline: rgba(16, 20, 28, 0.14);
   --hairline-strong: rgba(16, 20, 28, 0.32);
-  --hairline-accent: rgba(138, 106, 31, 0.45);
+  --hairline-accent: rgba(71, 85, 105, 0.42);
 }

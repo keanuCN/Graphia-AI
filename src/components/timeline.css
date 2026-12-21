@@ -6,67 +6,108 @@
   scroll-margin-top: calc(50px + 2 * var(--hud-pad-y));
   border: 1px solid var(--hairline-strong);
   background: var(--bg-ground);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.36);
+}
+.campus.paper .chronicle__stage {
+  box-shadow: 0 18px 48px rgba(16, 20, 28, 0.08);
 }
 .chronicle__scene {
   display: grid;
-  grid-template-columns: 46% 54%;
+  grid-template-columns: minmax(0, 52%) minmax(0, 48%);
   align-items: center;
   position: relative;
-  min-height: clamp(428px, 55dvh, 560px);
+  min-height: clamp(468px, 58dvh, 600px);
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(110deg, var(--bg-panel), var(--bg-ground) 72%);
+  background:
+    radial-gradient(ellipse 64% 72% at 72% 50%, color-mix(in srgb, var(--accent-primary) 20%, transparent), transparent 72%),
+    linear-gradient(120deg, var(--bg-ground), color-mix(in srgb, var(--bg-panel) 82%, var(--bg-ground)) 55%, var(--bg-ground));
 }
 .chronicle__scene::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(circle at center, var(--fg-dim) 0.7px, transparent 0.95px) center / 27px 27px;
-  opacity: 0.72;
-  mask-image: linear-gradient(90deg, transparent 28%, black);
+  background: radial-gradient(circle at center, var(--fg-dim) 0.7px, transparent 0.95px) center / 30px 30px;
+  opacity: 0.6;
+  mask-image: linear-gradient(90deg, transparent 15%, black 65%);
 }
 .chronicle__scene-art {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: stretch;
-  display: grid;
-  place-items: center;
-  min-width: 0;
-  position: relative;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(180deg, transparent 0%, black 8%, black 90%, transparent 100%);
 }
 .chronicle__scene-art::before,
 .chronicle__scene-art::after {
   content: '';
   position: absolute;
-  right: 6%;
-  width: 13px;
-  height: 13px;
-  opacity: 0.7;
+  right: 4%;
+  width: 14px;
+  height: 14px;
+  z-index: 2;
+  opacity: 0.55;
   background:
     linear-gradient(var(--accent-secondary), var(--accent-secondary)) center/100% 1px no-repeat,
     linear-gradient(var(--accent-secondary), var(--accent-secondary)) center/1px 100% no-repeat;
 }
 .chronicle__scene-art::before {
-  top: 8%;
+  top: 7%;
 }
 .chronicle__scene-art::after {
-  bottom: 8%;
+  bottom: 7%;
+}
+.chronicle__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--bg-ground) 88%, transparent) 0%,
+    color-mix(in srgb, var(--bg-ground) 64%, transparent) 38%,
+    transparent 68%
+  );
+}
+.chronicle__watermark {
+  position: absolute;
+  left: -0.04em;
+  bottom: -0.14em;
+  z-index: 1;
+  font: 700 clamp(140px, 22vw, 310px) / 0.85 var(--font-display);
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--accent-secondary) 11%, transparent);
+  pointer-events: none;
+  user-select: none;
+  animation: history-wm 0.9s var(--ease-expo-out) both;
+}
+@keyframes history-wm {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 .history-sky {
   display: block;
   width: 100%;
-  aspect-ratio: 620/400;
+  height: 100%;
   position: absolute;
-  height: auto;
+  inset: 0;
 }
 .chronicle__event {
   grid-column: 1;
   grid-row: 1;
   position: relative;
+  z-index: 2;
   min-width: 0;
-  padding: 32px 0 32px var(--edge);
+  padding: 40px 24px 40px var(--edge);
 }
 .chronicle__era {
   display: flex;
@@ -148,9 +189,10 @@
   gap: 8px;
   padding: 16px var(--edge) 0;
   border-top: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--bg-panel) 55%, var(--bg-ground));
+  backdrop-filter: blur(10px);
 }
-.chronicle__controls button,
-.chronicle__controls select {
+.chronicle__controls button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -162,18 +204,27 @@
   background-color: var(--bg-panel);
   cursor: pointer;
 }
-.chronicle__controls select {
-  padding: 0 8px;
+.chronicle__controls .pm-select__trigger {
+  height: 36px;
+  min-width: 62px;
+  padding: 0 9px 0 11px;
+  font-family: var(--font-mono);
+  font-size: 13px;
 }
 .chronicle__controls .chronicle__play {
   min-width: 106px;
   background: var(--accent-primary);
-  color: #fff;
-  border-color: transparent;
+  color: #F4F1EA;
+  border-color: var(--accent-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 0 var(--accent-primary-deep);
   font-weight: 600;
 }
-.chronicle__controls button:hover:not(:disabled),
-.chronicle__controls select:hover {
+.chronicle__controls .chronicle__play:hover:not(:disabled) {
+  background: var(--fg-primary);
+  border-color: var(--fg-primary);
+  color: var(--bg-ground);
+}
+.chronicle__controls button:hover:not(:disabled) {
   border-color: var(--accent-secondary);
 }
 .chronicle__controls button:disabled {
@@ -187,8 +238,8 @@
 }
 .chronicle__clock {
   flex: 1;
-  height: 2px;
-  background: var(--hairline);
+  height: 3px;
+  background: var(--hairline-strong);
   margin: 0 13px;
 }
 .chronicle__clock span {
@@ -196,7 +247,7 @@
   height: 100%;
   transform-origin: left;
   transform: scaleX(0);
-  background: var(--accent-primary);
+  background: linear-gradient(to right, var(--accent-primary), var(--accent-primary-ink));
 }
 .chronicle__years {
   display: flex;
@@ -321,10 +372,15 @@
   }
   .chronicle__scene-art {
     position: absolute;
-    right: 0;
-    top: 8px;
-    width: 55%;
-    height: clamp(106px, 34vw, 155px);
+    inset: 0;
+    opacity: 0.45;
+  }
+  .chronicle__scrim {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--bg-ground) 72%, transparent), var(--bg-ground) 86%);
+  }
+  .chronicle__watermark {
+    font-size: clamp(92px, 32vw, 150px);
+    bottom: -0.1em;
   }
   .chronicle__event {
     padding: 22px var(--edge) 20px;
@@ -369,8 +425,11 @@
   .chronicle__controls .chronicle__play {
     min-width: 88px;
   }
-  .chronicle__controls select {
-    padding: 0 3px;
+  .chronicle__controls .pm-select__trigger {
+    min-width: 54px;
+    padding: 0 6px 0 8px;
+    gap: 5px;
+    font-size: 12px;
   }
   .chronicle__clock {
     margin: 0 2px;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import { decode } from '../components/decoder';
-import { makeTimeline, replayRange } from '../components/motion';
+import { chapterPlay, makeTimeline, replayRange } from '../components/motion';
 import assert from 'node:assert/strict';
 import {
   ATTENTION_PRESETS,
@@ -134,4 +134,28 @@ test('a focused replay stays inside its operation on both decoder tempos and end
       }
     }
   }
+});
+
+test('step-by-step playback holds the result, resumes at the next step and replays after the end', () => {
+  for (const clock of [makeTimeline(4, false), makeTimeline(5, true)]) {
+    let time = 0;
+    for (let index = 0; index < clock.count; index++) {
+      const range = chapterPlay(clock, time);
+      assert.equal(range.start, clock.boundaries[index]);
+      assert.equal(clock.read(range.stop).index, index);
+      assert.ok(range.stop > time);
+      assert.ok(clock.read(range.stop).progress > 0.99);
+      time = range.stop;
+    }
+    assert.equal(time, clock.duration);
+    assert.deepEqual(chapterPlay(clock, time), { start: 0, stop: 8.99 });
+  }
+});
+
+test('a mid-step pause resumes in place even during accelerated word generation', () => {
+  const clock = makeTimeline(5, true);
+  assert.deepEqual(chapterPlay(clock, 3.25), { start: 3.25, stop: 8.99 });
+  assert.deepEqual(chapterPlay(clock, 44.99), { start: 45, stop: 49.49 });
+  assert.deepEqual(chapterPlay(clock, 47.03), { start: 47.03, stop: 49.49 });
+  assert.deepEqual(chapterPlay(clock, 89), { start: 89, stop: 90 });
 });

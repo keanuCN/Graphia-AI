@@ -14,7 +14,6 @@ export interface UiCopy {
   indexBtnAria: (done: number, total: number) => string;
 
   // Hero
-  heroSerial: string;
   heroTitle: string;
   heroStudio: string;
   heroDesc: string;
@@ -114,10 +113,9 @@ export const UI_COPY: Record<Lang, UiCopy> = {
     indexBtnPrefix: '目录',
     indexBtnAria: (done, total) => `打开实验目录，已完成 ${done} / ${total} 门课程`,
 
-    heroSerial: '图解专著 // 7 个交互实验',
     heroTitle: '图解大语言模型',
     heroStudio: 'GRAPHIA AI · 原理解析工坊',
-    heroDesc: '通过可实时调节参数的交互实验，直观拆解词元采样、注意力路由、缓存压缩与强化推理。',
+    heroDesc: '从“小猫喜欢……”开始，看 AI 怎么接下一句话。先看动画，想知道数字怎么算，再切到「看计算」。',
     heroBarDesc: '浏览全部 7 门可交互原理解析实验',
     heroDonePrefix: '已完成',
     heroStartCta: '开始实验 →',
@@ -128,7 +126,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
 
     spreadEyebrow: '核心路径',
     spreadHeading: '从生成到架构演进',
-    spreadSub: '沿着自回归采样、注意力分配、混合专家稀疏路由与多头潜注意力缓存压缩四条主线，建立现代大模型的结构直觉。',
+    spreadSub: '第一次学？先看 AI 怎么接话，再看它关注哪些词。最后看看它怎样分工、怎样记住前文。',
     spreadStepsUnit: '步',
     spreadTotalLabel: '核心实验总步数',
     spreadTotalUnit: '步',
@@ -206,10 +204,9 @@ export const UI_COPY: Record<Lang, UiCopy> = {
     indexBtnPrefix: 'LABS',
     indexBtnAria: (done, total) => `Open lab index, ${done} of ${total} completed`,
 
-    heroSerial: 'MONOGRAPH // 7 INTERACTIVE LABS',
     heroTitle: 'Visualizing LLMs',
     heroStudio: 'GRAPHIA AI · MECHANISM STUDIO',
-    heroDesc: 'Interactive experiments with live parameters to demystify token sampling, attention routing, KV compression, and RL reasoning.',
+    heroDesc: 'Start with “Cats love…” and see how AI finishes a sentence. Watch the animation, then switch to Calculations when you want the math.',
     heroBarDesc: 'Explore all 7 interactive LLM mechanism labs',
     heroDonePrefix: 'DONE',
     heroStartCta: 'Start Lab →',
@@ -220,7 +217,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
 
     spreadEyebrow: 'PATHWAY',
     spreadHeading: 'From Generation to Scale',
-    spreadSub: 'Follow autoregressive sampling, attention weighting, MoE sparse routing, and MLA latent compression to build end-to-end intuition.',
+    spreadSub: 'See how AI picks the next word and which clues it uses. Then explore how it shares work and remembers what came before.',
     spreadStepsUnit: 'STEPS',
     spreadTotalLabel: 'CORE LAB STEPS',
     spreadTotalUnit: 'STEPS',

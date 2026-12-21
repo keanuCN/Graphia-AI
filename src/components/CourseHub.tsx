@@ -4,6 +4,8 @@ import {
   ArrowRight,
   ArrowUp,
   Check,
+  BookOpen,
+  Calculator,
   ChevronLeft,
   ChevronRight,
   Pause,
@@ -21,12 +23,16 @@ import {
   PivotMark,
   ViewfinderBrackets,
 } from './LabPrimitives';
-import { Scene } from './Scene';
-import { formatTime, makeTimeline, replayRange } from './motion';
+import { Scene, guides } from './Scene';
+import { GuideReader } from './GuideReader';
+import './guide.css';
+import { chapterPlay, formatTime, makeTimeline, replayRange, tokenRounds } from './motion';
 import { CalculationContext } from './Calculation';
+import { Select } from './Select';
 import './playhead.css';
 import { TensorHeroCanvas } from './TensorHeroCanvas';
 
+const modeKey = 'pm.lesson.view';
 const storageKey = 'pm.lessons.v1';
 const ALL_CATEGORY = '__all__';
 
@@ -144,7 +150,6 @@ export function CourseHub({
           <div className="act-hero__title">
             <div className="act-hero__top-row">
               <div className="act-hero__headline-block">
-                <span className="act-hero__serial">{t.heroSerial}</span>
                 <h1 className="act-hero__word">{t.heroTitle}</h1>
               </div>
               <div className="act-hero__kicker">
@@ -276,7 +281,7 @@ export function CourseHub({
                   </div>
                   <div className="spread-card__caption">
                     <strong>{target.title}</strong>
-                    <span>{target.summary}</span>
+                    <span>{guides[target.id][lang].question}</span>
                   </div>
                 </a>
               );
@@ -358,7 +363,7 @@ export function CourseHub({
 
                 <div className="catalog-card__copy">
                   <h3>{l.title}</h3>
-                  <p>{l.summary}</p>
+                  <p>{guides[l.id][lang].question}</p>
                 </div>
 
                 <div className="catalog-card__bar">
@@ -424,6 +429,19 @@ function LabStage({
   remember: (id: LessonId, step: number, seconds: number, done: boolean) => void;
 }) {
   const term = lessonTerms[lesson.id];
+  const en = lang === 'en';
+  const guide = guides[lesson.id][lang];
+  const [guided, setGuided] = useState(() => {
+    try { return localStorage.getItem(modeKey) !== 'calculation'; }
+    catch { return true; }
+  });
+  const [paced, setPaced] = useState(false);
+  const viewSteps = guided ? guide.steps : lesson.steps;
+  const changeView = (simple: boolean) => {
+    setGuided(simple);
+    try { localStorage.setItem(modeKey, simple ? 'guide' : 'calculation'); }
+    catch { /* Preference is optional in private browsing. */ }
+  };
   const clock = useMemo(() => makeTimeline(lesson.steps.length, lesson.id === 'generation'), [lesson]);
   const [time, setTime] = useState(() => {
     if (!saved) return 0;
@@ -497,9 +515,19 @@ function LabStage({
     [clock, ended, index, seek],
   );
   const toggle = useCallback(() => {
+    if (playing) {
+      setStopAt(0);
+      return;
+    }
+    if (paced) {
+      const range = chapterPlay(clock, time);
+      setTime(range.start);
+      setStopAt(range.stop);
+      return;
+    }
     if (ended) setTime(0);
-    setStopAt(playing ? 0 : clock.duration);
-  }, [ended, playing, clock.duration]);
+    setStopAt(clock.duration);
+  }, [ended, playing, clock, paced, time]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -520,13 +548,11 @@ function LabStage({
 
   const paddedStep = String(step + 1);
   const paddedLast = String(last + 1);
-  const moduleCode =
-    lang === 'en'
-      ? `${t.stageLabPrefix}_${lessonIdx + 1} // ${lesson.id.toUpperCase()}`
-      : `${t.stageLabPrefix} ${lessonIdx + 1} // ${lesson.category}`;
+  const playLabel = playing ? t.ctrlPause : ended ? t.ctrlReplay :
+    paced ? (en ? 'Play step' : '逐步播放') : t.ctrlPlay;
 
   return (
-    <section className="lab-stage" aria-label={lesson.title}>
+    <section className="lab-stage" data-view={guided ? 'guide' : 'calculation'} aria-label={lesson.title}>
       <div className="lab-stage__panel">
         {/* LEFT 60%: Interactive Experiment Viewport + Flush Bottom Step Strip */}
         <div className="lab-stage__media">
@@ -537,17 +563,34 @@ function LabStage({
                 <span className={`lab-stage__pulse ${playing ? 'is-live' : ''}`} aria-hidden="true" />
                 {lesson.title}
               </h1>
+              <label className="guide-pace">
+                <input type="checkbox" checked={paced} onChange={(e) => {
+                  const enabled = e.target.checked;
+                  setPaced(enabled);
+                  if (playing) setStopAt(enabled ? chapterPlay(clock, time).stop : clock.duration);
+                }} />
+                {en ? 'Pause each step' : '每步暂停'}
+              </label>
               <span className="lab-stage__counter">
                 {t.stageStepLabel} <Odometer value={paddedStep} /> / {paddedLast}
               </span>
             </div>
 
             <div className="stage">
+              {guided && (
+                <div className="guide-heading">
+                  <span>{lesson.id === 'generation'
+                    ? (en ? 'Word ' : '第 ') + (round + 1) + (en ? ' / ' + tokenRounds : ' 个词 / 共 ' + tokenRounds + ' 个')
+                    : (en ? 'Worked example' : '跟着例子看')}</span>
+                  <h2>{guide.question}</h2>
+                </div>
+              )}
               <CalculationContext.Provider
-                value={{ outlet, progress, lang, heading: lesson.steps[step][0], replay }}
+                value={guided ? null : { outlet, progress, lang, heading: lesson.steps[step][0], replay }}
               >
                 <Scene
                   key={reset}
+                  guided={guided}
                   id={lesson.id}
                   lang={lang}
                   step={step}
@@ -555,7 +598,7 @@ function LabStage({
                   round={round}
                   restart={() => {
                     setTime(0);
-                    setStopAt(playing ? clock.duration : 0);
+                    setStopAt(playing ? (paced ? chapterPlay(clock, 0).stop : clock.duration) : 0);
                   }}
                 />
               </CalculationContext.Provider>
@@ -580,7 +623,7 @@ function LabStage({
                 step={0.01}
                 value={time}
                 aria-label={lang === 'en' ? 'Playback position' : '播放进度'}
-                aria-valuetext={formatTime(time) + ' ' + lesson.steps[step][0]}
+                aria-valuetext={formatTime(time) + ' ' + viewSteps[step][0]}
                 onChange={(e) => seek(e.target.valueAsNumber)}
               />
             </div>
@@ -594,7 +637,7 @@ function LabStage({
             aria-label={lang === 'en' ? 'Jump to step' : '跳转到课程步骤'}
             style={{ '--step-count': lesson.steps.length } as React.CSSProperties}
           >
-            {lesson.steps.map(([title], i) => {
+            {viewSteps.map(([title], i) => {
               const active = i === step;
               const reached = i <= step;
               return (
@@ -619,11 +662,13 @@ function LabStage({
         {/* RIGHT 40%: Calculation, Narrative & Transport Controls */}
         <div className="lab-stage__details">
           <div className="lab-stage__topbar">
-            <div className="lab-stage__sku-group">
-              <span className="lab-stage__emblem" aria-hidden="true">
-                <PivotMark size={15} />
-              </span>
-              <span className="lab-stage__sku">{moduleCode}</span>
+            <div className="guide-modes" role="group" aria-label={en ? 'Lesson view' : '讲解方式'}>
+              <button type="button" aria-pressed={guided} onClick={() => changeView(true)}>
+                <BookOpen size={15} /> {en ? 'Guided' : '通俗讲解'}
+              </button>
+              <button type="button" aria-pressed={!guided} onClick={() => changeView(false)}>
+                <Calculator size={15} /> {en ? 'Calculations' : '看计算'}
+              </button>
             </div>
             <a href="#courses" className="lab-stage__close">
               <ArrowLeft size={13} />
@@ -632,36 +677,54 @@ function LabStage({
           </div>
 
           <div className="lab-stage__body">
-            <div className="lab-focus" ref={setOutlet} />
-            <div className="script">
-              <div className="script__step-kicker">{lang === 'en' ? 'Key idea' : '这一步的原理'}</div>
-              <p>{lesson.steps[step][1]}</p>
-              <a className="lesson-term" href={'#glossary/' + term[0]}>
-                {lang === 'zh' ? '查词典 · ' + term[1] : 'Glossary · ' + term[2]} ↗
-              </a>
-            </div>
+            {guided ? (
+              <GuideReader
+                key={reset}
+                id={lesson.id}
+                lang={lang}
+                lessonGuide={guide}
+                step={step}
+                progress={progress}
+                round={round}
+                ended={ended}
+                term={term}
+                replay={replay}
+                pause={() => setStopAt(0)}
+              />
+            ) : (
+              <>
+                <div className="lab-focus" ref={setOutlet} />
+                <div className="script">
+                  <div className="script__step-kicker">{lang === 'en' ? 'Key idea' : '这一步的原理'}</div>
+                  <p>{lesson.steps[step][1]}</p>
+                  <a className="lesson-term" href={'#glossary/' + term[0]}>
+                    {lang === 'zh' ? '查词典 · ' + term[1] : 'Glossary · ' + term[2]} ↗
+                  </a>
+                </div>
 
-            {/* Step Sequence Manifest */}
-            <div className="lab-stage__manifest">
-              <div className="lab-stage__manifest-head">{t.manifestHead}</div>
-              <ul>
-                {lesson.steps.map(([title], i) => (
-                  <li key={title}>
-                    <button
-                      type="button"
-                      className={`lab-stage__manifest-row ${i === step ? 'is-current' : ''} ${i < step ? 'is-done' : ''}`}
-                      onClick={() => jump(i)}
-                    >
-                      <span className="lab-stage__manifest-num">{i + 1}</span>
-                      <span className="lab-stage__manifest-title">{title}</span>
-                      <span className="lab-stage__manifest-state">
-                        {i === step ? t.manifestActive : i < step ? '✓' : '—'}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
+                {/* Step Sequence Manifest */}
+                <div className="lab-stage__manifest">
+                  <div className="lab-stage__manifest-head">{t.manifestHead}</div>
+                  <ul>
+                    {lesson.steps.map(([title], i) => (
+                      <li key={title}>
+                        <button
+                          type="button"
+                          className={`lab-stage__manifest-row ${i === step ? 'is-current' : ''} ${i < step ? 'is-done' : ''}`}
+                          onClick={() => jump(i)}
+                        >
+                          <span className="lab-stage__manifest-num">{i + 1}</span>
+                          <span className="lab-stage__manifest-title">{title}</span>
+                          <span className="lab-stage__manifest-state">
+                            {i === step ? t.manifestActive : i < step ? '✓' : '—'}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </>
+            )}
           </div>
 
           <div className="lab-stage__actions">
@@ -686,22 +749,24 @@ function LabStage({
                 type="button"
                 className="play"
                 onClick={toggle}
-                aria-label={playing ? t.ctrlPause : ended ? t.ctrlReplay : t.ctrlPlay}
+                aria-label={playLabel}
               >
                 {playing ? <Pause size={15} /> : <Play size={15} />}
-                <span>{playing ? t.ctrlPause : ended ? t.ctrlReplay : t.ctrlPlay}</span>
+                <span>{playLabel}</span>
               </button>
               <button type="button" disabled={ended} onClick={() => nudge(1)} aria-label={t.ctrlNext}>
                 <span>{t.ctrlNext}</span>
                 <ChevronRight size={18} />
               </button>
-              <select value={speed} aria-label={t.ctrlSpeedAria} onChange={(e) => setSpeed(+e.target.value)}>
-                {[0.5, 1, 1.5, 2].map((s) => (
-                  <option key={s} value={s}>
-                    {s}×
-                  </option>
-                ))}
-              </select>
+              <Select
+                ariaLabel={t.ctrlSpeedAria}
+                value={speed}
+                placement="up"
+                align="right"
+                mono
+                options={[0.5, 1, 1.5, 2].map((s) => ({ value: s, label: `${s}×` }))}
+                onChange={setSpeed}
+              />
             </div>
 
             <div className="after">

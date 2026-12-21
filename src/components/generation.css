@@ -44,6 +44,132 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+.gen-flow .flow-tools .gen-temp {
+  height: 34px;
+  gap: 10px;
+  padding: 0 11px 0 12px;
+  border: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--bg-panel) 76%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  font-size: 13px;
+  color: var(--fg-muted);
+  transition:
+    border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+.gen-flow .flow-tools .gen-temp:hover,
+.gen-flow .flow-tools .gen-temp:focus-within {
+  border-color: var(--accent-secondary);
+  background: var(--bg-panel);
+}
+.gen-flow .flow-tools .gen-temp__input {
+  --fill: 44.4%;
+  appearance: none;
+  -webkit-appearance: none;
+  width: clamp(88px, 9vw, 126px);
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: ew-resize;
+}
+.gen-flow .flow-tools .gen-temp__input:focus-visible {
+  outline: 1px solid var(--accent-secondary);
+  outline-offset: 2px;
+}
+.gen-flow .flow-tools .gen-temp__input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 0;
+  background: linear-gradient(
+    to right,
+    var(--accent-primary) 0%,
+    var(--accent-primary-ink) var(--fill),
+    var(--hairline-strong) var(--fill),
+    var(--hairline-strong) 100%
+  );
+}
+.gen-flow .flow-tools .gen-temp__input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 0;
+  background: var(--accent-primary);
+  border: 1px solid var(--accent-secondary);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 2px 6px rgba(0, 0, 0, 0.5);
+  transition:
+    background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+.gen-flow .flow-tools .gen-temp__input:hover::-webkit-slider-thumb,
+.gen-flow .flow-tools .gen-temp__input:focus-visible::-webkit-slider-thumb {
+  background: var(--accent-primary-ink);
+  border-color: var(--fg-primary);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--accent-primary) 34%, transparent),
+    0 2px 6px rgba(0, 0, 0, 0.55);
+}
+.gen-flow .flow-tools .gen-temp__input:active::-webkit-slider-thumb {
+  background: var(--accent-secondary);
+  border-color: var(--fg-primary);
+}
+.gen-flow .flow-tools .gen-temp__input::-moz-range-track {
+  height: 4px;
+  border-radius: 0;
+  background: var(--hairline-strong);
+}
+.gen-flow .flow-tools .gen-temp__input::-moz-range-progress {
+  height: 4px;
+  border-radius: 0;
+  background: linear-gradient(to right, var(--accent-primary), var(--accent-primary-ink));
+}
+.gen-flow .flow-tools .gen-temp__input::-moz-range-thumb {
+  width: 10px;
+  height: 18px;
+  border-radius: 0;
+  background: var(--accent-primary);
+  border: 1px solid var(--accent-secondary);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 2px 6px rgba(0, 0, 0, 0.5);
+  transition:
+    background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+.gen-flow .flow-tools .gen-temp__input:hover::-moz-range-thumb,
+.gen-flow .flow-tools .gen-temp__input:focus-visible::-moz-range-thumb {
+  background: var(--accent-primary-ink);
+  border-color: var(--fg-primary);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--accent-primary) 34%, transparent),
+    0 2px 6px rgba(0, 0, 0, 0.55);
+}
+.gen-flow .flow-tools .gen-temp__val {
+  min-width: 3ch;
+  padding-left: 10px;
+  border-left: 1px solid var(--hairline);
+  text-align: right;
+  font: 600 12.5px / 1 var(--font-mono);
+  color: var(--accent-secondary);
+}
+.campus.paper .gen-flow .flow-tools .gen-temp {
+  background: var(--bg-elevated);
+  border-color: var(--hairline-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.campus.paper .gen-flow .flow-tools .gen-temp__input::-webkit-slider-thumb {
+  border-color: var(--fg-primary);
+  box-shadow: 0 2px 5px rgba(16, 20, 28, 0.18);
+}
+.campus.paper .gen-flow .flow-tools .gen-temp__input::-moz-range-thumb {
+  border-color: var(--fg-primary);
+  box-shadow: 0 2px 5px rgba(16, 20, 28, 0.18);
+}
 @media (min-width: 1024px) and (max-height: 810px) {
   .decoder {
     max-height: clamp(275px, calc(100dvh - 365px), 470px);
@@ -61,8 +187,17 @@
   .gen-flow .flow-tools {
     gap: 6px;
   }
-  .gen-flow .flow-tools input[type='range'] {
-    width: 64px;
+  .gen-flow .flow-tools .gen-temp {
+    gap: 8px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .gen-flow .flow-tools .gen-temp__input {
+    width: 68px;
+  }
+  .gen-flow .flow-tools .gen-temp__val {
+    padding-left: 8px;
+    font-size: 12px;
   }
   .gen-work {
     font-size: 12px;
