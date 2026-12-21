@@ -6,11 +6,11 @@
 
 [English](./README.md) · [简体中文](./README.zh-CN.md)
 
-![React](https://img.shields.io/badge/React-19-141413?style=flat-square&logo=react&logoColor=E8B84B)
-![TypeScript](https://img.shields.io/badge/TypeScript-7-141413?style=flat-square&logo=typescript&logoColor=E05A33)
-![Vite](https://img.shields.io/badge/Vite-8-141413?style=flat-square&logo=vite&logoColor=E8B84B)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-141413?style=flat-square&logo=tailwindcss&logoColor=52C49B)
-![纯前端运行](https://img.shields.io/badge/运行环境-100%25_浏览器本地-E05A33?style=flat-square)
+![React](https://img.shields.io/badge/React-19-0A0E17?style=flat-square&logo=react&logoColor=C8D3E6)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-0A0E17?style=flat-square&logo=typescript&logoColor=5E87E8)
+![Vite](https://img.shields.io/badge/Vite-8-0A0E17?style=flat-square&logo=vite&logoColor=C8D3E6)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-0A0E17?style=flat-square&logo=tailwindcss&logoColor=4FD1B0)
+![纯前端运行](https://img.shields.io/badge/运行环境-100%25_浏览器本地-2246A6?style=flat-square)
 
 </div>
 
@@ -18,17 +18,19 @@
 
 **Graphia AI**（图解大语言模型）是一个面向大语言模型底层原理的**交互式可视化学习实验室**。通过可实时调节参数的分步动画，直观拆解从自回归 Token 采样、因果注意力机制，到 MoE 专家路由、MLA 显存压缩、RoPE 旋转位置编码与强化学习思考树（GRPO）的核心机制。
 
-所有实验动画与数学计算均 **100% 在浏览器本地运行**，无需后端服务或任何模型 API 密钥。
+所有实验动画、图表与数学计算均 **100% 在浏览器本地运行**，无需后端服务或任何模型 API 密钥。
 
 ---
 
 ## 核心特性
 
-- **7 大交互式分步实验**：实时拖动温度、学习率、Top-K、上下文长度、旋转角度、验证预算等滑块，或切换因果遮挡与共享专家开关，观察公式、概率分布与向量几何的即时变化。
-- **60/40 分栏实验台（Lab Stage）**：左侧为点阵交互实验区与底部平铺步骤条；右侧展示步骤讲解、2×2 实时状态遥测、步骤清单以及支持 `0.5×`–`2×` 倍速的播放控制栏。
-- **精密仪器与学术专著视觉系统**：支持 **CARBON（深炭暗色 `#0D0E0D`）** 与 **PAPER（暖纸墨浅色 `#F3F0E8`）** 双极性一键切换；内置 3D 嵌套张量棱柱首屏画布、相位干涉谐波间奏、WAAPI 数字滚动表盘与右侧滑出式课程索引抽屉。
-- **完整键盘快捷键**：支持 `Space` 播放/暂停、`←` / `→` 切换步骤、`Esc` 关闭抽屉或返回课程目录。
-- **可验证的纯数学内核**：核心计算逻辑集中在 `src/utils/aiMath.ts`，并配有完整的单元测试覆盖。
+- **7 大交互式分步实验（`#course/:id`）**：实时拖动温度、学习率、Top-K、上下文长度、旋转角度、验证预算等滑块，支持动态算式推演、单步聚焦回放与同步伴读引导。
+- **前沿模型对照（`#models`）**：支持双模型同步动画图解与 **10 款前沿大模型**总览对比（`GPT-6.3 Astra`、`Claude Fable 5.2`、`Gemini 4 Neon`、`Kimi K3.1 Pro`、`Mistral 5 Flash`、`MiniMax M4`、`Muse Ember 1.1`、`Grok 4.7`、`Step-5`、`DeepSeek V4.1 Flash (1214)`），展示排名、推理档位、发布日期、参数规格与官方来源链接。
+- **AI 词典（`#glossary`）**：收录 **70 个中英双语词条**，涵盖基础概念、生成式 AI 与大模型、模型训练与工程，支持检索与关联词条/实验课程互跳。
+- **AI 发展时间轴（`#timeline`）**：全宽沉浸式星空舞台，完整串联 **17 个里程碑（`1943–2026`）**，支持粒子塑像变形过渡、巨型镂空年份水印、`0.5×`–`2×` 倍速播放与菱形年代导航轴。
+- **深宝石蓝 + 冷钛银视觉系统**：支持 **CARBON（海军碳暗色 `#0A0E17` + 深宝石蓝 `#2246A6` + 冷钛银 `#C8D3E6`）** 与 **PAPER（浅色纸面 `#F2F4F9`）** 双极性切换；内置丝绸流光首屏、粒子棱镜滚动间奏、全站统一的自定义 `<Select>` 下拉框、硬边矩形滑块/进度条及 **中 / EN** 双语切换。
+- **完整键盘快捷键**：支持 `Space` 播放/暂停、`←` / `→` 切换步骤或里程碑、下拉框内支持方向键 / `Home` / `End` 选择、`Esc` 关闭菜单/抽屉或返回课程目录。
+- **可验证的纯数学与数据内核**：核心计算集中在 `src/utils/aiMath.ts`，配合 `src/data/atlas.test.ts` 对词典、模型与时间轴数据进行一致性校验（共 16 项单元测试）。
 
 ---
 
@@ -37,12 +39,12 @@
 | 编号 | 课程名称 | 分类 | 步骤数 | 核心交互控件 |
 | :-: | :--- | :--- | :-: | :--- |
 | `01` | **文本生成基础** (`generation`) | 文本生成 | 5 | 提示词切换、Softmax 温度滑块、随机采样指针重抽、自回归拼接续写 |
-| `02` | **Transformer 注意力** (`attention`) | 文本生成 | 4 | 示例语句切换、因果遮挡开关、点击切换 Query Token、注意力温度滑块 |
+| `02` | **注意力机制原理** (`attention`) | 文本生成 | 4 | 示例语句切换、因果遮挡开关、点击切换 Query Token、注意力温度滑块 |
 | `03` | **模型预训练基础** (`training`) | 模型训练 | 5 | 交叉熵损失计算、学习率滑块、梯度更新前后概率与损失对比 |
-| `04` | **MoE 专家路由** (`moe`) | 进阶架构 | 4 | 输入片段切换（代码/数学/中文/工具调用）、Top-K 滑块（`1–4`）、共享专家开关 |
-| `05` | **MLA 缓存压缩** (`mla`) | 进阶架构 | 4 | 上下文长度滑块（`4K–128K`）、MHA / GQA / MLA 显存占用（GiB）实时对比 |
-| `06` | **RoPE 旋转位置编码** (`rope`) | 进阶架构 | 4 | 每步转角（`°`）、位置间距、共同平移不变性验证（点积实时读数） |
-| `07` | **RL 思考树** (`rl`) | 模型训练 | 4 | 点选优先验证候选、验证预算滑块、GRPO 组内相对均值偏差奖励条 |
+| `04` | **混合专家路由** (`moe`) | 进阶架构 | 4 | 输入片段切换、Top-K 滑块（`1–4`）、共享专家开关 |
+| `05` | **低秩缓存压缩** (`mla`) | 进阶架构 | 4 | 上下文长度滑块（`4K–128K`）、MHA / GQA / MLA 显存占用（GiB）实时对比 |
+| `06` | **旋转位置编码** (`rope`) | 进阶架构 | 4 | 每步转角（`°`）、位置间距、共同平移不变性验证（点积实时读数） |
+| `07` | **强化学习思考树** (`rl`) | 模型训练 | 4 | 点选优先验证候选、验证预算滑块、GRPO 组内相对均值偏差奖励条 |
 
 ---
 
@@ -75,7 +77,7 @@ npm run dev
 | `npm run build` | 构建生产版本至 `dist/` 目录 |
 | `npm run preview` | 本地预览构建后的生产产物 |
 | `npm run lint` | 执行 TypeScript 静态类型检查（`tsc --noEmit`） |
-| `npm test` | 运行核心数学引擎单元测试（`tsx --test src/utils/aiMath.test.ts`） |
+| `npm test` | 运行核心数学引擎与数据完整性单元测试（`tsx --test src/utils/aiMath.test.ts src/data/atlas.test.ts`） |
 
 ---
 
@@ -83,30 +85,43 @@ npm run dev
 
 ```text
 Graphia-AI/
-├── index.html                        # 页面入口与字体加载
+├── index.html                        # 页面入口、定制 SVG 图标与字体加载
 ├── package.json
 ├── vite.config.ts
 └── src/
-    ├── App.tsx                       # Hash 路由（#courses / #course/:id）、主题与进度状态
-    ├── index.css                     # 基础样式重置与胶片颗粒层
+    ├── App.tsx                       # Hash 路由（#courses / #course/:id / #models / #glossary / #timeline）
+    ├── index.css                     # 基础样式重置、滚动条极性与胶片颗粒层
     ├── styles/
-    │   └── tokens.css                # Carbon / Paper 双主题设计令牌
+    │   └── tokens.css                # 深宝石蓝 + 冷钛银 Carbon / Paper 双主题设计令牌
     ├── data/
-    │   └── courses.ts                # 7 门课程的元信息与分步脚本
+    │   ├── courses.ts                # 7 门课程的元信息与分步脚本
+    │   ├── models.ts                 # 10 款前沿模型的规格、机制与官方资料
+    │   ├── glossary.ts               # 70 个中英双语 AI 词条
+    │   ├── history.ts                # 17 个 AI 发展里程碑（1943–2026）
+    │   ├── i18n.ts                   # 中 / EN 界面文案
+    │   └── atlas.test.ts             # 词典、模型与时间轴数据校验测试
     ├── utils/
     │   ├── aiMath.ts                 # Attention、Softmax、MoE、KV 缓存与 RoPE 计算引擎
-    │   └── aiMath.test.ts            # 数学引擎单元测试
+    │   └── aiMath.test.ts            # 数学引擎与播放时间线单元测试
     └── components/
-        ├── TopNav.tsx                # 顶部浮动 HUD（极性切换开关与实验目录入口）
+        ├── TopNav.tsx                # 顶部浮动 HUD（中/EN 切换、主题切换与实验目录入口）
+        ├── AtlasNav.tsx              # 课程 / 前沿模型 / 词典 / 时间轴板块导航
         ├── IndexDrawer.tsx           # 右侧滑出式实验目录与学习进度抽屉
         ├── CourseHub.tsx             # 首页编排与 60/40 分栏实验台（LabStage）
         ├── CourseArt.tsx             # 各课程的工程图板 SVG 插画
-        ├── TensorHeroCanvas.tsx      # 3D 嵌套张量棱柱与方位盘交互首屏画布
-        ├── HarmonicInterlude.tsx     # 谐波相位干涉滚动分隔画布
+        ├── TensorHeroCanvas.tsx      # 丝绸流光首屏画布
+        ├── HarmonicInterlude.tsx     # 粒子棱镜滚动分隔画布
         ├── LabPrimitives.tsx         # 原创徽标、L 型取景角标、滚动数字表盘与边框轨迹
-        ├── Scene.tsx                 # 01–06 交互实验场景组件
-        ├── ReasoningScene.tsx        # 07 RL 思考树与 GRPO 奖励可视化组件
-        └── *.css                     # 布局与实验交互样式表
+        ├── Select.tsx                # 全站统一的自定义下拉选择组件
+        ├── Calculation.tsx           # 分步动态算式推演条
+        ├── Scene.tsx                 # 交互实验场景调度组件
+        ├── *Flow.tsx / ReasoningScene.tsx  # 01–07 课程交互可视化场景
+        ├── Guide*.tsx                # 课程同步伴读引导组件
+        ├── Models.tsx                # 前沿模型双栏动画对比与 10 款总览表
+        ├── Glossary.tsx              # 可检索中英双语 AI 词典
+        ├── Timeline.tsx              # 全宽沉浸式 AI 发展时间轴
+        ├── HistorySky.tsx / historyArt.ts  # 粒子变形里程碑插画引擎
+        └── *.css                     # 各模块样式表
 ```
 
 ---

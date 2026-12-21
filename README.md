@@ -6,11 +6,11 @@
 
 [English](./README.md) · [简体中文](./README.zh-CN.md)
 
-![React](https://img.shields.io/badge/React-19-141413?style=flat-square&logo=react&logoColor=E8B84B)
-![TypeScript](https://img.shields.io/badge/TypeScript-7-141413?style=flat-square&logo=typescript&logoColor=E05A33)
-![Vite](https://img.shields.io/badge/Vite-8-141413?style=flat-square&logo=vite&logoColor=E8B84B)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-141413?style=flat-square&logo=tailwindcss&logoColor=52C49B)
-![Client-Only](https://img.shields.io/badge/Runtime-100%25_Browser-E05A33?style=flat-square)
+![React](https://img.shields.io/badge/React-19-0A0E17?style=flat-square&logo=react&logoColor=C8D3E6)
+![TypeScript](https://img.shields.io/badge/TypeScript-7-0A0E17?style=flat-square&logo=typescript&logoColor=5E87E8)
+![Vite](https://img.shields.io/badge/Vite-8-0A0E17?style=flat-square&logo=vite&logoColor=C8D3E6)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-0A0E17?style=flat-square&logo=tailwindcss&logoColor=4FD1B0)
+![Client-Only](https://img.shields.io/badge/Runtime-100%25_Browser-2246A6?style=flat-square)
 
 </div>
 
@@ -18,17 +18,19 @@
 
 **Graphia AI** (`图解大语言模型`) is a browser-based interactive learning studio that breaks down the core mechanisms of modern Large Language Models—from autoregressive token sampling and causal self-attention to MoE routing, MLA KV-cache compression, RoPE rotary embeddings, and GRPO-style reinforcement reasoning.
 
-Every simulation and mathematical computation runs **100% locally in the browser** with no backend or API keys required.
+Every simulation, animation, and mathematical computation runs **100% locally in the browser** with no backend or API keys required.
 
 ---
 
 ## Features
 
-- **7 Interactive Step-by-Step Labs** — Manipulate live parameters (temperature, causal mask, learning rate, Top-K, context length, rotation angle, verification budget) and observe equations, probabilities, and vector geometry update in real time.
-- **60/40 Split Interactive Bench** — Left viewport hosts the interactive simulation and flush step-selector strip; right panel presents narrative explanations, live telemetry, step sequence navigation, and playback controls (`0.5×`–`2×`).
-- **Precision Instrument Design System** — Dual polarity themes (**Carbon** dark mode `#0D0E0D` and **Paper** monograph light mode `#F3F0E8`), interactive 3D nested tensor lattice hero (`Canvas 2D`), harmonic phase-interference interlude, WAAPI rolling odometer counters, and slide-over Lab Index drawer.
-- **Keyboard-First Navigation** — `Space` to play/pause, `←` / `→` to step through frames, and `Esc` to close drawers or return to the module catalog.
-- **Zero-Dependency Math Core** — Deterministic, unit-tested LLM math utilities (`src/utils/aiMath.ts`) backing every interactive visualization.
+- **7 Interactive Step-by-Step Labs (`#course/:id`)** — Manipulate live parameters (temperature, causal mask, learning rate, Top-K, context length, rotation angle, verification budget) with animated calculation walkthroughs, focused step replay, and synchronized reading guides.
+- **Frontier Model Comparisons (`#models`)** — Side-by-side animated A/B comparison and overview matrix covering **10 frontier releases** (`GPT-6.3 Astra`, `Claude Fable 5.2`, `Gemini 4 Neon`, `Kimi K3.1 Pro`, `Mistral 5 Flash`, `MiniMax M4`, `Muse Ember 1.1`, `Grok 4.7`, `Step-5`, `DeepSeek V4.1 Flash (1214)`) with reasoning effort tiers, release dates, specs, and primary source links.
+- **AI Glossary (`#glossary`)** — **70 bilingual terms** grouped across fundamentals, generative AI & LLMs, and training/engineering, with cross-links to related concepts and matching interactive labs.
+- **AI History Timeline (`#timeline`)** — Full-bleed immersive starfield chronicle featuring **17 milestones (`1943–2026`)**, morphing particle silhouettes, architectural year watermarks, speed controls (`0.5×`–`2×`), and a diamond milestone navigation rail.
+- **Deep Sapphire & Titanium Silver Design System** — Dual polarity themes (**Carbon** dark mode `#0A0E17` with `#2246A6` sapphire & `#C8D3E6` titanium silver accents, and **Paper** light mode `#F2F4F9`), flowing silk hero canvas, particle prism scroll interlude, unified custom `<Select>` dropdowns, sharp rectangular sliders/scrubbers, and bilingual **ZH / EN** UI switching.
+- **Keyboard-First Navigation** — `Space` to play/pause, `←` / `→` to step through frames or milestones, `ArrowUp` / `ArrowDown` / `Home` / `End` inside custom dropdowns, and `Esc` to close menus/drawers or return to the catalog.
+- **Tested Math & Data Integrity** — Deterministic LLM math utilities (`src/utils/aiMath.ts`) and atlas data integrity checks (`src/data/atlas.test.ts`), covered by 16 unit tests.
 
 ---
 
@@ -36,10 +38,10 @@ Every simulation and mathematical computation runs **100% locally in the browser
 
 | # | Module | Category | Steps | Key Interactive Controls |
 | :-: | :--- | :--- | :-: | :--- |
-| `01` | **Text Generation Basics** (`generation`) | Text Generation | 5 | Prompt switcher, Softmax temperature slider, stochastic pointer re-sampling, autoregressive append |
-| `02` | **Transformer Attention** (`attention`) | Text Generation | 4 | Sentence preset switcher, causal mask toggle, clickable query tokens, attention temperature slider |
+| `01` | **Text Generation Basics** (`generation`) | Text Generation | 5 | Prompt selector, Softmax temperature slider, stochastic pointer re-sampling, autoregressive append |
+| `02` | **Transformer Attention** (`attention`) | Text Generation | 4 | Sentence preset selector, causal mask toggle, clickable query tokens, attention temperature slider |
 | `03` | **LLM Pretraining Basics** (`training`) | Model Training | 5 | Cross-entropy loss calculation, learning rate slider, single-step gradient update comparison |
-| `04` | **MoE Expert Routing** (`moe`) | Advanced Architecture | 4 | Token domain switcher (`code` / `math` / `zh` / `agent`), `Top-K` slider (`1–4`), shared expert toggle |
+| `04` | **MoE Expert Routing** (`moe`) | Advanced Architecture | 4 | Input token selector, `Top-K` slider (`1–4`), shared expert toggle |
 | `05` | **MLA KV-Cache Compression** (`mla`) | Advanced Architecture | 4 | Context length slider (`4K–128K`), real-time `GiB` comparison across MHA, GQA, and MLA |
 | `06` | **RoPE Rotary Position Embedding** (`rope`) | Advanced Architecture | 4 | Step rotation angle (`°`), relative distance, common shift invariance check (`Q·K` dot score) |
 | `07` | **RL Thinking Tree** (`rl`) | Model Training | 4 | Candidate priority selection, verification budget slider, GRPO group-mean relative advantage bars |
@@ -75,7 +77,7 @@ npm run dev
 | `npm run build` | Build production bundle into `dist/` |
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | Run TypeScript type checking (`tsc --noEmit`) |
-| `npm test` | Run math engine unit tests (`tsx --test src/utils/aiMath.test.ts`) |
+| `npm test` | Run math engine & atlas data unit tests (`tsx --test src/utils/aiMath.test.ts src/data/atlas.test.ts`) |
 
 ---
 
@@ -83,30 +85,43 @@ npm run dev
 
 ```text
 Graphia-AI/
-├── index.html                        # Entry HTML & Google Fonts stack
+├── index.html                        # Entry HTML, custom SVG favicon & Google Fonts
 ├── package.json
 ├── vite.config.ts
 └── src/
-    ├── App.tsx                       # Hash routing (#courses / #course/:id), theme & progress state
-    ├── index.css                     # Base reset, typography & film-grain layer
+    ├── App.tsx                       # Hash routing (#courses / #course/:id / #models / #glossary / #timeline)
+    ├── index.css                     # Base reset, scrollbar polarity & film-grain layer
     ├── styles/
-    │   └── tokens.css                # Carbon & Paper color/motion design tokens
+    │   └── tokens.css                # Deep Sapphire + Titanium Silver Carbon / Paper design tokens
     ├── data/
-    │   └── courses.ts                # Curriculum metadata and step scripts for all 7 modules
+    │   ├── courses.ts                # Curriculum metadata and step scripts (7 modules)
+    │   ├── models.ts                 # Frontier model specs, mechanisms & sources (10 models)
+    │   ├── glossary.ts               # Bilingual AI lexicon (70 terms)
+    │   ├── history.ts                # AI history milestones (17 events, 1943–2026)
+    │   ├── i18n.ts                   # Bilingual ZH / EN interface copy
+    │   └── atlas.test.ts             # Data integrity tests for glossary, models & timeline
     ├── utils/
     │   ├── aiMath.ts                 # Attention, Softmax, MoE, KV-cache & RoPE math engine
-    │   └── aiMath.test.ts            # Unit tests for aiMath
+    │   └── aiMath.test.ts            # Unit tests for math engine and playback timeline
     └── components/
-        ├── TopNav.tsx                # Floating HUD with theme switch & Lab Index trigger
+        ├── TopNav.tsx                # Floating HUD with ZH/EN switch, theme toggle & Lab Index trigger
+        ├── AtlasNav.tsx              # Section navigation across Courses, Models, Glossary & Timeline
         ├── IndexDrawer.tsx           # Slide-over curriculum manifest & completion tracker
         ├── CourseHub.tsx             # Home editorial flow & 60/40 LabStage player
         ├── CourseArt.tsx             # Technical SVG schematics for each module
-        ├── TensorHeroCanvas.tsx      # Interactive 3D nested tensor lattice hero canvas
-        ├── HarmonicInterlude.tsx     # Phase-interference waveform scroll interlude
+        ├── TensorHeroCanvas.tsx      # Flowing silk hero canvas
+        ├── HarmonicInterlude.tsx     # Particle prism scroll interlude
         ├── LabPrimitives.tsx         # Pivot emblem, viewfinder brackets, odometer & trace border
-        ├── Scene.tsx                 # Interactive visualizations (modules 01–06)
-        ├── ReasoningScene.tsx        # RL thinking tree & GRPO advantage scene (module 07)
-        └── *.css                     # Layout, experiment & reasoning stylesheets
+        ├── Select.tsx                # Accessible unified custom dropdown component
+        ├── Calculation.tsx           # Animated step-by-step calculation walkthrough bar
+        ├── Scene.tsx                 # Interactive lesson scene dispatcher
+        ├── *Flow.tsx / ReasoningScene.tsx  # Interactive simulations for modules 01–07
+        ├── Guide*.tsx                # Synchronized interactive reading guides
+        ├── Models.tsx                # Frontier model A/B animated comparison & 10-model matrix
+        ├── Glossary.tsx              # Searchable bilingual AI glossary
+        ├── Timeline.tsx              # Full-bleed immersive AI history chronicle
+        ├── HistorySky.tsx / historyArt.ts  # Particle-morphing milestone illustrations
+        └── *.css                     # Component & theme stylesheets
 ```
 
 ---
@@ -116,7 +131,7 @@ Graphia-AI/
 Contributions, bug reports, and new interactive module ideas are welcome!
 
 1. Fork the repository and create a feature branch (`git checkout -b feat/your-module`).
-2. Ensure tests and type checks pass:
+2. Ensure tests, type checks, and production builds pass:
    ```bash
    npm test && npm run lint && npm run build
    ```
