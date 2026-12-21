@@ -20,6 +20,18 @@
 
 所有实验动画、图表与数学计算均 **100% 在浏览器本地运行**，无需后端服务或任何模型 API 密钥。
 
+<p align="center">
+  <img src="./assets/readme/promo-preview.webp" width="100%" alt="Graphia AI 图解大语言模型交互实验室预览" />
+</p>
+
+## 界面预览
+
+| 文本生成 · 看计算 | 前沿模型 · 双图解 A/B |
+| :---: | :---: |
+| ![文本生成看计算](./assets/readme/03-lab-generation.png) | ![前沿模型双图解](./assets/readme/05-models-ab.png) |
+| **AI 词典 · 70 双语词条** | **发展时间轴 · 1943–2026** |
+| ![AI 词典](./assets/readme/07-glossary.png) | ![发展时间轴](./assets/readme/08-timeline-2017.png) |
+
 ---
 
 ## 核心特性

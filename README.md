@@ -20,6 +20,18 @@
 
 Every simulation, animation, and mathematical computation runs **100% locally in the browser** with no backend or API keys required.
 
+<p align="center">
+  <img src="./assets/readme/promo-preview.webp" width="100%" alt="Graphia AI interactive LLM lab preview" />
+</p>
+
+## Screenshots
+
+| Text Generation · Math Mode | Frontier Models · A/B Diagrams |
+| :---: | :---: |
+| ![Text Generation Math Mode](./assets/readme/03-lab-generation.png) | ![Frontier Models A/B Diagrams](./assets/readme/05-models-ab.png) |
+| **AI Glossary · 70 Bilingual Terms** | **AI History Timeline · 1943–2026** |
+| ![AI Glossary](./assets/readme/07-glossary.png) | ![AI History Timeline](./assets/readme/08-timeline-2017.png) |
+
 ---
 
 ## Features
