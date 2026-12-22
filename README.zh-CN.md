@@ -4,8 +4,9 @@
 
 **图解大语言模型 · 交互式原理可视化实验室**
 
-[English](./README.md) · [简体中文](./README.zh-CN.md)
+[在线体验](https://keanucn.github.io/Graphia-AI/) · [English](./README.md) · [简体中文](./README.zh-CN.md)
 
+![在线体验](https://img.shields.io/badge/在线体验-GitHub_Pages-4FD1B0?style=flat-square&logo=githubpages&logoColor=0A0E17)
 ![React](https://img.shields.io/badge/React-19-0A0E17?style=flat-square&logo=react&logoColor=C8D3E6)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-0A0E17?style=flat-square&logo=typescript&logoColor=5E87E8)
 ![Vite](https://img.shields.io/badge/Vite-8-0A0E17?style=flat-square&logo=vite&logoColor=C8D3E6)
