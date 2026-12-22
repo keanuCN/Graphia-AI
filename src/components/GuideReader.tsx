@@ -1,11 +1,28 @@
 import { useState } from 'react';
-import { BookOpen, Check, CircleHelp, Lightbulb, RotateCcw } from 'lucide-react';
+import { BookOpen, Check, CircleHelp, Lightbulb, RotateCcw, FlaskConical } from 'lucide-react';
 import type { LessonId } from '../data/courses';
+import { Practice } from './Practice';
 import type { Guide } from './guide';
 import type { Frame } from './motion';
 import { generationCue } from './GuideGeneration';
 
 const takeaways: Record<LessonId, [string, string]> = {
+  token: [
+    '词元是模型一次读写的片段。切法取决于分词器，并不总是一个字或一个完整的词。',
+    'A token is one unit of text. Its boundaries depend on the tokenizer, not just on words or letters.',
+  ],
+  embedding: [
+    '编号用来查表，向量用来表示特征。地图只画两维，真实模型通常需要更多维度。',
+    'IDs select rows. Vectors represent features. Our map has just two dimensions; real models usually use many more.',
+  ],
+  neuron: [
+    '权重决定信号有多重要。把许多这样的计算单元连起来，就能组合更多线索。',
+    'Weights give inputs different influence. Connecting these units lets a network combine many clues.',
+  ],
+  transformer: [
+    '模型先把词元变成向量，再汇集和加工前文线索，最后为下一个词元打分。',
+    'The model turns tokens into vectors, gathers and processes context, then scores the next token.',
+  ],
   generation: [
     '模型一次接一小块，再把它当作新的线索。这一小块叫“词元”，可能是一个字，也可能是一个词的一部分。',
     'Each new piece becomes a clue for the next one. A piece is called a token. It can be a word or just part of one.',
@@ -36,6 +53,20 @@ const takeaways: Record<LessonId, [string, string]> = {
   ],
 };
 
+const quizChapter: Record<LessonId, number> = {
+  token: 3,
+  embedding: 3,
+  neuron: 2,
+  transformer: 1,
+  generation: 3,
+  attention: 3,
+  training: 0,
+  moe: 2,
+  mla: 2,
+  rope: 3,
+  rl: 3,
+};
+
 interface ReaderProps extends Frame {
   id: LessonId;
   lessonGuide: Guide['zh'];
@@ -44,6 +75,8 @@ interface ReaderProps extends Frame {
   term: [string, string, string];
   replay: (from: number, to: number) => void;
   pause: () => void;
+  review: (step: number) => void;
+  finishReview: () => void;
 }
 
 export function GuideReader({
@@ -57,17 +90,43 @@ export function GuideReader({
   term,
   replay,
   pause,
+  review,
+  finishReview,
 }: ReaderProps) {
   const en = lang === 'en';
+  const [practicing, setPracticing] = useState(false);
   const [open, setOpen] = useState(false);
   const [answer, pick] = useState<number>();
   const [title, look, explain] = round ? generationCue(lang, round, step) : lessonGuide.steps[step];
   const { quiz } = lessonGuide;
   const correct = answer === quiz.answer;
+  if (practicing)
+    return (
+      <Practice
+        id={id}
+        lang={lang}
+        close={() => {
+          finishReview();
+          setPracticing(false);
+        }}
+        review={review}
+      />
+    );
   return (
     <section className="guide-reader">
       <header>
         <h2>{title}</h2>
+        <button
+          className="practice-toggle"
+          type="button"
+          onClick={() => {
+            pause();
+            setPracticing(true);
+          }}
+        >
+          <FlaskConical size={15} />
+          {en ? 'Try it' : '动手试试'}
+        </button>
         <button className="lab-once" type="button" onClick={() => replay(0, 1)}>
           <RotateCcw size={14} />
           {en ? 'Replay step' : '重看这步'}
@@ -142,10 +201,24 @@ export function GuideReader({
               </>
             )}
           </p>
+          {answer !== undefined && !correct && (
+            <button
+              className="mistake-replay"
+              type="button"
+              onClick={() => {
+                setOpen(true);
+                review(quizChapter[id]);
+              }}
+            >
+              <RotateCcw size={14} />
+              {en ? 'Replay the clue' : '回看关键一步'} · {quizChapter[id] + 1}
+            </button>
+          )}
           {!ended && (
             <button
               type="button"
               onClick={() => {
+                finishReview();
                 setOpen(false);
                 pick(undefined);
               }}

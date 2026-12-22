@@ -18,7 +18,16 @@ import { GuideRotation, rotationGuide } from './GuideRotation';
 import { GuideReasoning, reasoningGuide } from './GuideReasoning';
 import type { Guide } from './guide';
 
+import { FoundationToken, tokenGuide } from './FoundationToken';
+import { FoundationEmbedding, embeddingGuide } from './FoundationEmbedding';
+import { FoundationNeuron, neuronGuide } from './FoundationNeuron';
+import { FoundationTransformer, transformerGuide } from './FoundationTransformer';
+
 export const guides: Record<LessonId, Guide> = {
+  token: tokenGuide,
+  embedding: embeddingGuide,
+  neuron: neuronGuide,
+  transformer: transformerGuide,
   generation: generationGuide,
   attention: attentionGuide,
   training: trainingGuide,
@@ -47,6 +56,17 @@ const experiments = {
 
 type Props = Frame & { id: LessonId; round: number; guided: boolean; restart: () => void };
 export function Scene({ id, round, restart, guided, ...frame }: Props) {
+  // Keep each lab mounted across views: its parameters belong to the learner.
+  switch (id) {
+    case 'token':
+      return <FoundationToken {...frame} guided={guided} />;
+    case 'embedding':
+      return <FoundationEmbedding {...frame} guided={guided} />;
+    case 'neuron':
+      return <FoundationNeuron {...frame} guided={guided} />;
+    case 'transformer':
+      return <FoundationTransformer {...frame} guided={guided} />;
+  }
   if (id === 'generation') {
     // Both views use the very same sampled sentence, including resampling and prompt edits.
     return <GenerationFlow {...frame} round={round} restart={restart} guided={guided} />;

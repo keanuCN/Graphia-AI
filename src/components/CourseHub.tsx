@@ -17,14 +17,10 @@ import { UI_COPY, type Lang } from '../data/i18n';
 import { CourseArt } from './CourseArt';
 import { HarmonicInterlude } from './HarmonicInterlude';
 import type { ProgressMap } from './IndexDrawer';
-import {
-  Odometer,
-  PerimeterTraceCanvas,
-  PivotMark,
-  ViewfinderBrackets,
-} from './LabPrimitives';
+import { Odometer, PerimeterTraceCanvas, PivotMark, ViewfinderBrackets } from './LabPrimitives';
 import { Scene, guides } from './Scene';
 import { GuideReader } from './GuideReader';
+import { CameraContext, usePresentation } from './Presentation';
 import './guide.css';
 import { chapterPlay, formatTime, makeTimeline, replayRange, tokenRounds } from './motion';
 import { CalculationContext } from './Calculation';
@@ -37,10 +33,10 @@ const storageKey = 'pm.lessons.v1';
 const ALL_CATEGORY = '__all__';
 
 const SPREAD_IDS: { id: LessonId; slotClass: string; aspect: string }[] = [
-  { id: 'generation', slotClass: 'spread-frame-a', aspect: '16 / 10' },
-  { id: 'attention', slotClass: 'spread-frame-b', aspect: '4 / 3' },
-  { id: 'moe', slotClass: 'spread-frame-c', aspect: '16 / 10' },
-  { id: 'mla', slotClass: 'spread-frame-d', aspect: '4 / 3' },
+  { id: 'token', slotClass: 'spread-frame-a', aspect: '16 / 10' },
+  { id: 'embedding', slotClass: 'spread-frame-b', aspect: '4 / 3' },
+  { id: 'neuron', slotClass: 'spread-frame-c', aspect: '16 / 10' },
+  { id: 'transformer', slotClass: 'spread-frame-d', aspect: '4 / 3' },
 ];
 
 export function readProgress(): ProgressMap {
@@ -51,9 +47,10 @@ export function readProgress(): ProgressMap {
       const entry = saved?.[id];
       if (Number.isInteger(entry?.step) && steps[entry.step] && typeof entry.done === 'boolean') {
         // Keep the fractional position of bookmarks saved at the original tempo.
-        const seconds = typeof entry.seconds === 'number'
-          ? entry.seconds * (entry.timing === 2 ? 1 : id === 'generation' ? 2.5 : 2)
-          : undefined;
+        const seconds =
+          typeof entry.seconds === 'number'
+            ? entry.seconds * (entry.timing === 2 ? 1 : id === 'generation' ? 2.5 : 2)
+            : undefined;
         valid[id] = { ...entry, seconds, timing: 2 };
       }
     }
@@ -114,22 +111,19 @@ export function CourseHub({
     return () => window.removeEventListener('scroll', onScroll);
   }, [lesson]);
 
-  const remember = useCallback((id: LessonId, step: number, seconds: number, done: boolean) => {
-    setProgress((prev) => ({
-      ...prev,
-      [id]: { step, seconds, timing: 2, done: done || !!prev[id]?.done },
-    }));
-  }, [setProgress]);
+  const remember = useCallback(
+    (id: LessonId, step: number, seconds: number, done: boolean) => {
+      setProgress((prev) => ({
+        ...prev,
+        [id]: { step, seconds, timing: 2, done: done || !!prev[id]?.done },
+      }));
+    },
+    [setProgress],
+  );
 
   if (lesson) {
     return (
-      <LabStage
-        key={lesson.id}
-        lang={lang}
-        lesson={lesson}
-        saved={progress[lesson.id]}
-        remember={remember}
-      />
+      <LabStage key={lesson.id} lang={lang} lesson={lesson} saved={progress[lesson.id]} remember={remember} />
     );
   }
 
@@ -167,10 +161,7 @@ export function CourseHub({
               </a>
               <div className="pm-action-bar__right">
                 <span className="pm-action-bar__metric">
-                  {t.heroDonePrefix}{' '}
-                  <Odometer
-                    value={`${done}/${lessons.length}`}
-                  />
+                  {t.heroDonePrefix} <Odometer value={`${done}/${lessons.length}`} />
                 </span>
                 <a href={`#course/${nextLesson.id}`} className="pm-action-bar__cta">
                   <span>{t.heroStartCta}</span>
@@ -182,12 +173,7 @@ export function CourseHub({
       </section>
 
       {/* 2. CHAPTER TELEMETRY BAND */}
-      <div
-        ref={bandRef}
-        className="chapter-band"
-        id="curriculum-band"
-        aria-label={t.bandTitle}
-      >
+      <div ref={bandRef} className="chapter-band" id="curriculum-band" aria-label={t.bandTitle}>
         <div
           className="chapter-band__ruler"
           style={{ transform: `translateX(${rulerOffset.toFixed(1)}px)` }}
@@ -277,7 +263,7 @@ export function CourseHub({
                   </div>
                   <div className="spread-card__media" style={{ aspectRatio: item.aspect }}>
                     <ViewfinderBrackets variant="subtle" />
-                    <CourseArt index={lessonIdx} lang={lang} />
+                    <CourseArt id={target.id} lang={lang} />
                   </div>
                   <div className="spread-card__caption">
                     <strong>{target.title}</strong>
@@ -330,7 +316,7 @@ export function CourseHub({
         </div>
 
         <div className="act-catalog__grid">
-          {lessons.map((l, i) => {
+          {lessons.map((l) => {
             if (activeCategory !== ALL_CATEGORY && activeCategory !== l.category) return null;
             const state = progress[l.id];
             const isHover = hoveredCard === l.id;
@@ -349,7 +335,7 @@ export function CourseHub({
                 onMouseLeave={() => setHoveredCard(null)}
               >
                 <div className="catalog-card__media">
-                  <CourseArt index={i} lang={lang} />
+                  <CourseArt id={l.id} lang={lang} />
                   <div className="catalog-card__overlay-meta">
                     <span>{l.category}</span>
                     {state?.done && (
@@ -408,6 +394,10 @@ export function CourseHub({
 }
 
 const lessonTerms: Record<LessonId, [string, string, string]> = {
+  token: ['token', '词元', 'Token'],
+  embedding: ['embedding', '嵌入向量', 'Embedding'],
+  neuron: ['neural-network', '神经网络', 'Neural network'],
+  transformer: ['transformer', 'Transformer', 'Transformer'],
   generation: ['token', '词元', 'Token'],
   attention: ['attention', '注意力', 'Attention'],
   training: ['pretraining', '预训练', 'Pretraining'],
@@ -432,15 +422,22 @@ function LabStage({
   const en = lang === 'en';
   const guide = guides[lesson.id][lang];
   const [guided, setGuided] = useState(() => {
-    try { return localStorage.getItem(modeKey) !== 'calculation'; }
-    catch { return true; }
+    try {
+      return localStorage.getItem(modeKey) !== 'calculation';
+    } catch {
+      return true;
+    }
   });
   const [paced, setPaced] = useState(false);
   const viewSteps = guided ? guide.steps : lesson.steps;
   const changeView = (simple: boolean) => {
+    if (!simple && reviewing) seek(reviewing.origin);
     setGuided(simple);
-    try { localStorage.setItem(modeKey, simple ? 'guide' : 'calculation'); }
-    catch { /* Preference is optional in private browsing. */ }
+    try {
+      localStorage.setItem(modeKey, simple ? 'guide' : 'calculation');
+    } catch {
+      /* Preference is optional in private browsing. */
+    }
   };
   const clock = useMemo(() => makeTimeline(lesson.steps.length, lesson.id === 'generation'), [lesson]);
   const [time, setTime] = useState(() => {
@@ -450,6 +447,7 @@ function LabStage({
     return saved.done ? 0 : clock.boundaries[saved.step];
   });
   const [stopAt, setStopAt] = useState(0);
+  const [reviewing, setReviewing] = useState<{ origin: number; stop: number } | null>(null);
   const [outlet, setOutlet] = useState<HTMLDivElement | null>(null);
   const [speed, setSpeed] = useState(1);
   const [reset, setReset] = useState(0);
@@ -457,7 +455,25 @@ function LabStage({
   const ended = time >= clock.duration;
   const playing = time < stopAt && !ended;
   const replay = (from: number, to: number) => {
+    setReviewing(null);
     const range = replayRange(clock.boundaries, index, from, to);
+    setTime(range.start);
+    setStopAt(range.stop);
+  };
+  const { camera, track, toolbar, caption } = usePresentation({
+    id: lesson.id,
+    lang,
+    index,
+    progress,
+    playing,
+    time,
+    speed,
+    guided,
+  });
+  const review = (target: number) => {
+    // Always use the slow first pass, including for questions at the end of generation.
+    const range = replayRange(clock.boundaries, target, 0, 1);
+    setReviewing({ origin: reviewing?.origin ?? time, stop: range.stop });
     setTime(range.start);
     setStopAt(range.stop);
   };
@@ -492,11 +508,13 @@ function LabStage({
   // Avoid storage writes on every frame. Bookmark chapter crossings and exact pauses.
   const bookmark = playing ? clock.boundaries[index] : time;
   useEffect(() => {
-    remember(lesson.id, step, bookmark, ended);
-  }, [lesson.id, step, bookmark, ended, remember]);
+    // A wrong-answer detour is not a new bookmark or a lesson completion.
+    if (!reviewing) remember(lesson.id, step, bookmark, ended);
+  }, [lesson.id, step, bookmark, ended, remember, reviewing]);
 
   const seek = useCallback(
     (seconds: number) => {
+      setReviewing(null);
       setStopAt(0);
       setTime(Math.max(0, Math.min(clock.duration, seconds)));
     },
@@ -519,6 +537,11 @@ function LabStage({
       setStopAt(0);
       return;
     }
+    if (reviewing && time < reviewing.stop) {
+      setStopAt(reviewing.stop);
+      return;
+    }
+    setReviewing(null);
     if (paced) {
       const range = chapterPlay(clock, time);
       setTime(range.start);
@@ -527,12 +550,13 @@ function LabStage({
     }
     if (ended) setTime(0);
     setStopAt(clock.duration);
-  }, [ended, playing, clock, paced, time]);
+  }, [ended, playing, clock, paced, time, reviewing]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.metaKey || e.ctrlKey || document.body.classList.contains('is-scroll-locked')) return;
       const target = e.target as HTMLElement;
+      if (target?.closest('.practice-panel')) return;
       if (e.code === 'Space' && target?.closest('.lab-scrub input')) toggle();
       else if (target?.closest('input,textarea,select,[contenteditable]')) return;
       else if (e.key === 'ArrowLeft') nudge(-1);
@@ -548,8 +572,15 @@ function LabStage({
 
   const paddedStep = String(step + 1);
   const paddedLast = String(last + 1);
-  const playLabel = playing ? t.ctrlPause : ended ? t.ctrlReplay :
-    paced ? (en ? 'Play step' : '逐步播放') : t.ctrlPlay;
+  const playLabel = playing
+    ? t.ctrlPause
+    : ended
+      ? t.ctrlReplay
+      : paced
+        ? en
+          ? 'Play step'
+          : '逐步播放'
+        : t.ctrlPlay;
 
   return (
     <section className="lab-stage" data-view={guided ? 'guide' : 'calculation'} aria-label={lesson.title}>
@@ -563,12 +594,19 @@ function LabStage({
                 <span className={`lab-stage__pulse ${playing ? 'is-live' : ''}`} aria-hidden="true" />
                 {lesson.title}
               </h1>
+              {toolbar}
+              {track}
               <label className="guide-pace">
-                <input type="checkbox" checked={paced} onChange={(e) => {
-                  const enabled = e.target.checked;
-                  setPaced(enabled);
-                  if (playing) setStopAt(enabled ? chapterPlay(clock, time).stop : clock.duration);
-                }} />
+                <input
+                  type="checkbox"
+                  checked={paced}
+                  onChange={(e) => {
+                    const enabled = e.target.checked;
+                    setPaced(enabled);
+                    if (playing && !reviewing)
+                      setStopAt(enabled ? chapterPlay(clock, time).stop : clock.duration);
+                  }}
+                />
                 {en ? 'Pause each step' : '每步暂停'}
               </label>
               <span className="lab-stage__counter">
@@ -579,29 +617,47 @@ function LabStage({
             <div className="stage">
               {guided && (
                 <div className="guide-heading">
-                  <span>{lesson.id === 'generation'
-                    ? (en ? 'Word ' : '第 ') + (round + 1) + (en ? ' / ' + tokenRounds : ' 个词 / 共 ' + tokenRounds + ' 个')
-                    : (en ? 'Worked example' : '跟着例子看')}</span>
+                  {reviewing ? (
+                    <button type="button" className="review-return" onClick={() => seek(reviewing.origin)}>
+                      <ArrowLeft size={14} />
+                      {en ? 'Back to ' : '回到原进度 '}
+                      {formatTime(reviewing.origin)}
+                    </button>
+                  ) : (
+                    <span>
+                      {lesson.id === 'generation'
+                        ? (en ? 'Word ' : '第 ') +
+                          (round + 1) +
+                          (en ? ' / ' + tokenRounds : ' 个词 / 共 ' + tokenRounds + ' 个')
+                        : en
+                          ? 'Worked example'
+                          : '跟着例子看'}
+                    </span>
+                  )}
                   <h2>{guide.question}</h2>
                 </div>
               )}
               <CalculationContext.Provider
                 value={guided ? null : { outlet, progress, lang, heading: lesson.steps[step][0], replay }}
               >
-                <Scene
-                  key={reset}
-                  guided={guided}
-                  id={lesson.id}
-                  lang={lang}
-                  step={step}
-                  progress={progress}
-                  round={round}
-                  restart={() => {
-                    setTime(0);
-                    setStopAt(playing ? (paced ? chapterPlay(clock, 0).stop : clock.duration) : 0);
-                  }}
-                />
+                <CameraContext.Provider value={camera}>
+                  <Scene
+                    key={reset}
+                    guided={guided}
+                    id={lesson.id}
+                    lang={lang}
+                    step={step}
+                    progress={progress}
+                    round={round}
+                    restart={() => {
+                      setReviewing(null);
+                      setTime(0);
+                      setStopAt(playing ? (paced ? chapterPlay(clock, 0).stop : clock.duration) : 0);
+                    }}
+                  />
+                </CameraContext.Provider>
               </CalculationContext.Provider>
+              {caption}
             </div>
           </div>
 
@@ -683,6 +739,10 @@ function LabStage({
                 id={lesson.id}
                 lang={lang}
                 lessonGuide={guide}
+                review={review}
+                finishReview={() => {
+                  if (reviewing) seek(reviewing.origin);
+                }}
                 step={step}
                 progress={progress}
                 round={round}
@@ -745,12 +805,7 @@ function LabStage({
                 <ChevronLeft size={18} />
                 <span>{t.ctrlPrev}</span>
               </button>
-              <button
-                type="button"
-                className="play"
-                onClick={toggle}
-                aria-label={playLabel}
-              >
+              <button type="button" className="play" onClick={toggle} aria-label={playLabel}>
                 {playing ? <Pause size={15} /> : <Play size={15} />}
                 <span>{playLabel}</span>
               </button>
@@ -771,7 +826,7 @@ function LabStage({
 
             <div className="after">
               <span>{t.kbdHint}</span>
-              {ended && (
+              {ended && !reviewing && (
                 <a href={next ? '#course/' + next.id : '#courses'} className="after__next">
                   <span>{next ? t.nextLesson(next.title) : t.backCatalog}</span>
                   <ArrowRight size={14} />

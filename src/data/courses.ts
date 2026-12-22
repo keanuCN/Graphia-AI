@@ -1,6 +1,9 @@
 import type { Lang } from './i18n';
 
-export type LessonId = 'generation' | 'attention' | 'training' | 'moe' | 'mla' | 'rope' | 'rl';
+import { tokenLesson, embeddingLesson } from './wordLessons';
+import { neuronLesson, transformerLesson } from './networkLessons';
+
+export type LessonId = 'token' | 'embedding' | 'neuron' | 'transformer' | 'generation' | 'attention' | 'training' | 'moe' | 'mla' | 'rope' | 'rl';
 
 export interface Lesson {
   id: LessonId;
@@ -11,6 +14,9 @@ export interface Lesson {
 }
 
 export const lessons: Lesson[] = [
+  tokenLesson.zh,
+  embeddingLesson.zh,
+  neuronLesson.zh,
   {
     id: 'generation',
     title: '文本生成基础',
@@ -63,6 +69,7 @@ export const lessons: Lesson[] = [
       ],
     ],
   },
+  transformerLesson.zh,
   {
     id: 'training',
     title: '模型预训练基础',
@@ -175,6 +182,9 @@ export const lessons: Lesson[] = [
 ];
 
 export const lessonsEn: Lesson[] = [
+  tokenLesson.en,
+  embeddingLesson.en,
+  neuronLesson.en,
   {
     id: 'generation',
     title: 'Text Generation Basics',
@@ -227,6 +237,7 @@ export const lessonsEn: Lesson[] = [
       ],
     ],
   },
+  transformerLesson.en,
   {
     id: 'training',
     title: 'LLM Pretraining Basics',

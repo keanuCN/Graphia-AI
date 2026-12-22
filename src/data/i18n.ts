@@ -115,8 +115,8 @@ export const UI_COPY: Record<Lang, UiCopy> = {
 
     heroTitle: '图解大语言模型',
     heroStudio: 'GRAPHIA AI · 原理解析工坊',
-    heroDesc: '从“小猫喜欢……”开始，看 AI 怎么接下一句话。先看动画，想知道数字怎么算，再切到「看计算」。',
-    heroBarDesc: '浏览全部 7 门可交互原理解析实验',
+    heroDesc: '一句话怎样变成数字？AI 又怎样接着写下去？听一段讲解，动手改个条件，看看结果怎么变。',
+    heroBarDesc: '浏览全部 11 门动画课程',
     heroDonePrefix: '已完成',
     heroStartCta: '开始实验 →',
 
@@ -125,8 +125,8 @@ export const UI_COPY: Record<Lang, UiCopy> = {
     bandSub: '基础原理路径',
 
     spreadEyebrow: '核心路径',
-    spreadHeading: '从生成到架构演进',
-    spreadSub: '第一次学？先看 AI 怎么接话，再看它关注哪些词。最后看看它怎样分工、怎样记住前文。',
+    spreadHeading: '从文字到下一词',
+    spreadSub: '先把一句话拆成片段，再给片段配上坐标。看看小小的计算单元如何连成网络，最后跟着 Transformer 走一遍。',
     spreadStepsUnit: '步',
     spreadTotalLabel: '核心实验总步数',
     spreadTotalUnit: '步',
@@ -206,8 +206,8 @@ export const UI_COPY: Record<Lang, UiCopy> = {
 
     heroTitle: 'Visualizing LLMs',
     heroStudio: 'GRAPHIA AI · MECHANISM STUDIO',
-    heroDesc: 'Start with “Cats love…” and see how AI finishes a sentence. Watch the animation, then switch to Calculations when you want the math.',
-    heroBarDesc: 'Explore all 7 interactive LLM mechanism labs',
+    heroDesc: 'How do words become numbers, and how does AI write the next word? Watch, listen and try changing one thing.',
+    heroBarDesc: 'Explore all 11 interactive lessons',
     heroDonePrefix: 'DONE',
     heroStartCta: 'Start Lab →',
 
@@ -216,8 +216,8 @@ export const UI_COPY: Record<Lang, UiCopy> = {
     bandSub: 'ARCHITECTURE',
 
     spreadEyebrow: 'PATHWAY',
-    spreadHeading: 'From Generation to Scale',
-    spreadSub: 'See how AI picks the next word and which clues it uses. Then explore how it shares work and remembers what came before.',
+    spreadHeading: 'From text to prediction',
+    spreadSub: 'Split text into pieces, give each piece coordinates, connect simple units into a network and follow a Transformer from input to prediction.',
     spreadStepsUnit: 'STEPS',
     spreadTotalLabel: 'CORE LAB STEPS',
     spreadTotalUnit: 'STEPS',

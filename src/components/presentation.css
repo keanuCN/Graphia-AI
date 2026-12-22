@@ -1,0 +1,210 @@
+/* The teaching aids sit in the existing instrument strip, not over the drawing. */
+.lab-stage .guide-assists,
+.foundation-tools,
+.practice-toggle,
+.guide-reader .mistake-replay {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lab-stage .guide-assists {
+  margin-left: auto;
+  gap: 2px;
+  font: 500 13px var(--font-sans);
+}
+.lab-stage .guide-assists button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding-inline: 8px;
+  color: var(--fg-muted);
+  border-bottom: 2px solid transparent;
+}
+.lab-stage .guide-assists [aria-pressed='true'] {
+  color: var(--fg-primary);
+}
+.lab-stage .guide-assists [aria-pressed='true'] svg {
+  color: var(--accent-tertiary);
+}
+.lab-stage .guide-assists button:disabled {
+  opacity: 0.5;
+}
+.lab-stage .guide-assists button:hover:not(:disabled) {
+  background: var(--bg-elevated);
+  border-color: var(--accent-tertiary);
+}
+.lab-stage .guide-assists ~ .guide-pace {
+  margin-left: 14px;
+}
+.lab-stage .guide-assists :focus-visible,
+.lab-stage .practice-toggle:focus-visible,
+.lab-stage .foundation-tools :focus-visible {
+  outline: 2px solid var(--accent-secondary);
+  outline-offset: 2px;
+}
+.lab-stage .foundation-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  min-height: 34px;
+  font: 500 14px var(--font-sans);
+}
+.lab-stage .stage .foundation-tools button {
+  min-height: 34px;
+  font-size: 14px;
+  padding: 6px 16px;
+  box-shadow: none;
+  color: var(--fg-muted);
+}
+.lab-stage .foundation-tools button[aria-pressed='true'] {
+  border-color: var(--guide-blue);
+  background: color-mix(in srgb, var(--accent-primary) 23%, var(--bg-panel));
+  color: var(--fg-primary);
+}
+.lesson-caption {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(96%, 760px);
+  min-height: 3.8em;
+  padding: 8px 16px 10px;
+  text-align: center;
+  text-wrap: balance;
+  font: 550 clamp(17px, 1.4vw, 23px)/1.5 var(--font-sans);
+  color: var(--fg-primary);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--bg-panel) 95%, transparent) 15% 85%,
+    transparent
+  );
+}
+.lesson-caption::after,
+.lesson-caption i {
+  content: '';
+  position: absolute;
+  bottom: 1px;
+  width: 72%;
+  height: 2px;
+  background: var(--hairline);
+  left: 14%;
+}
+.lesson-caption i {
+  transform-origin: left;
+  background: var(--accent-tertiary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lesson-caption span {
+    animation: cue-enter 0.2s ease-out both;
+  }
+  @keyframes cue-enter {
+    from {
+      opacity: 0.4;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+.lab-stage .guide-reader .practice-toggle {
+  font: 600 14px var(--font-sans);
+  flex: none;
+  color: var(--accent-tertiary);
+  background: color-mix(in srgb, var(--accent-tertiary) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-tertiary) 50%, transparent);
+  min-height: 34px;
+  padding: 0 10px;
+  margin-left: auto;
+}
+.lab-stage .guide-reader .practice-toggle:hover {
+  background: var(--bg-elevated);
+}
+.guide-reader .guide-quiz .mistake-replay {
+  display: inline-flex;
+  color: var(--accent-tertiary);
+  margin-right: 8px;
+}
+@media (min-width: 1024px) {
+  .lab-stage[data-view='guide'] .lab-stage__panel .stage {
+    gap: clamp(6px, 1.2vh, 14px);
+    padding-block: 10px;
+  }
+  .lab-stage[data-view='guide'] .stage .guide-visual {
+    max-height: max(220px, 100dvh - 436px);
+  }
+  .lab-stage[data-view='guide'] .stage:has(.foundation-tools) .guide-visual {
+    max-height: max(205px, 100dvh - 480px);
+  }
+  .lab-stage[data-view='guide'] .lab-stage__hud-strip {
+    padding-block: 8px;
+    gap: 6px;
+  }
+  .lab-stage[data-view='guide'] .lab-stage__tag {
+    min-width: 0;
+  }
+  .lab-stage[data-view='guide'] .guide-pace {
+    flex: none;
+    margin-right: 8px;
+  }
+  .lab-stage[data-view='guide'] .lab-stage__counter {
+    white-space: nowrap;
+  }
+  .lab-stage[data-view='guide'] .guide-heading h2 {
+    margin-top: 4px;
+  }
+  .lab-stage .guide-reader header {
+    flex-wrap: wrap;
+  }
+  .lab-stage .guide-reader header h2 {
+    font-size: clamp(20px, 1.68vw, 29px);
+  }
+}
+@media (min-width: 1024px) and (max-height: 795px) {
+  .lab-stage[data-view='guide'] .guide-heading span {
+    display: none;
+  }
+  .lab-stage[data-view='guide'] .stage .guide-visual {
+    max-height: max(202px, 100dvh - 363px);
+  }
+  .lab-stage[data-view='guide'] .stage:has(.foundation-tools) .guide-visual {
+    max-height: max(185px, 100dvh - 407px);
+  }
+  .lesson-caption {
+    font-size: 17px;
+    min-height: 3.3em;
+  }
+}
+@media (max-width: 1190px) {
+  .lab-stage .guide-assists button {
+    padding-inline: 6px;
+  }
+  .lab-stage .guide-assists ~ .lab-stage__counter {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .lab-stage .lab-stage__hud-strip:has(.guide-assists) {
+    flex-wrap: wrap;
+  }
+  .lab-stage .guide-reader header {
+    flex-wrap: wrap;
+  }
+  .lab-stage .guide-assists ~ .guide-pace {
+    margin-left: 0;
+  }
+}
+
+.lab-stage .stage .guide-heading .review-return {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 600 14px/1.4 var(--font-sans);
+  color: var(--accent-tertiary);
+  background: var(--bg-panel);
+  padding: 3px 10px;
+  box-shadow: none;
+}

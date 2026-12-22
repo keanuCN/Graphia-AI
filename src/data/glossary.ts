@@ -65,7 +65,7 @@ const sections: Term[][] = [
       'A model of connected computing units. Each unit combines weighted inputs, transforms the result and passes it on.',
       '输入手写数字的像素，输出十个分数，分别表示它有多像 0 到 9。',
       'Feed in pixels of a handwritten digit and get ten scores, one for each digit.',
-      'deep-learning parameter training', 'training',
+      'deep-learning parameter training', 'neuron',
     ],
     [
       'foundation-model', '大模型', 'Large Model', '',
@@ -211,7 +211,7 @@ const sections: Term[][] = [
       'A neural architecture built around attention. It mixes information from relevant positions and refines the resulting representations across layers.',
       '在“小猫跳上沙发，它睡着了”里，模型可以把“它”和“小猫”的信息联系起来。',
       'In “The cat jumped onto the sofa. It slept”, attention can link “it” with “cat”.',
-      'attention embedding rope', 'attention',
+      'attention embedding rope', 'transformer',
     ],
     [
       'diffusion', '扩散模型', 'Diffusion Model', '',
@@ -291,7 +291,7 @@ const sections: Term[][] = [
       'A numeric representation of a token, sentence or image. With appropriate training, distances or directions can reflect specific kinds of similarity.',
       '在语义检索中，“自行车”和“单车”的向量通常比“自行车”和“苹果”更接近。',
       'In semantic search, vectors for “bike” and “bicycle” are often closer than those for “bike” and “apple”.',
-      'token vector-database attention', 'generation',
+      'token vector-database attention', 'embedding',
     ],
     [
       'token', '词元', 'Token', '',
@@ -299,7 +299,7 @@ const sections: Term[][] = [
       'A unit of text read or written by a language model. Depending on the tokenizer, it may be a character, a word, part of a word or punctuation.',
       '假设分词器把“小猫喜欢吃鱼”切成“小猫 / 喜欢 / 吃 / 鱼”，这句话就占 4 个词元。换个分词器，数量可能不同。',
       'If a tokenizer splits “Cats like fish.” into “Cats / like / fish / .”, that is four tokens. A different tokenizer may count differently.',
-      'embedding context-window llm', 'generation',
+      'embedding context-window llm', 'token',
     ],
     [
       'context-window', '上下文窗口', 'Context Window', '',

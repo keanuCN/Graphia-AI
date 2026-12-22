@@ -1,3 +1,5 @@
+import { useId } from 'react';
+import type { LessonId } from '../data/courses';
 import type { Lang } from '../data/i18n';
 
 function Tokens({ lang }: { lang: Lang }) {
@@ -10,8 +12,20 @@ function Tokens({ lang }: { lang: Lang }) {
         strokeDasharray="3 4"
       />
       {[
-        { x: 96, y: 92, label: lang === 'en' ? 'T_1' : '词 1', text: lang === 'en' ? 'Cats' : '小猫', active: false },
-        { x: 170, y: 74, label: lang === 'en' ? 'T_2' : '词 2', text: lang === 'en' ? 'love' : '喜欢', active: false },
+        {
+          x: 96,
+          y: 92,
+          label: lang === 'en' ? 'T_1' : '词 1',
+          text: lang === 'en' ? 'Cats' : '小猫',
+          active: false,
+        },
+        {
+          x: 170,
+          y: 74,
+          label: lang === 'en' ? 'T_2' : '词 2',
+          text: lang === 'en' ? 'love' : '喜欢',
+          active: false,
+        },
         { x: 244, y: 92, label: lang === 'en' ? 'NEXT' : '预测', text: '?', active: true },
       ].map((t) => (
         <g key={t.label} transform={`translate(${t.x} ${t.y})`}>
@@ -168,7 +182,14 @@ function Routing({ lang }: { lang: Lang }) {
         stroke="var(--accent-secondary)"
         strokeWidth="1.2"
       />
-      <text x="170" y="44" textAnchor="middle" fontSize="10" fontFamily="var(--font-sans)" fill="var(--plate-ink)">
+      <text
+        x="170"
+        y="44"
+        textAnchor="middle"
+        fontSize="10"
+        fontFamily="var(--font-sans)"
+        fill="var(--plate-ink)"
+      >
         {lang === 'en' ? 'ROUTER' : '路由器'}
       </text>
       {[68, 170, 272].map((x, i) => {
@@ -228,7 +249,12 @@ function Cache({ lang }: { lang: Lang }) {
       <text x="58" y="46" fontSize="9" fontFamily="var(--font-sans)" fill="var(--plate-muted)">
         {lang === 'en' ? 'MHA 32,768' : '多头 32,768'}
       </text>
-      <path d="M178 86 H214 M206 79 L214 86 L206 93" fill="none" stroke="var(--accent-secondary)" strokeWidth="1.5" />
+      <path
+        d="M178 86 H214 M206 79 L214 86 L206 93"
+        fill="none"
+        stroke="var(--accent-secondary)"
+        strokeWidth="1.5"
+      />
       <rect
         x="228"
         y="64"
@@ -238,7 +264,15 @@ function Cache({ lang }: { lang: Lang }) {
         stroke="var(--plate-ink)"
         strokeWidth="1.2"
       />
-      <text x="260" y="83" textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="var(--font-sans)" fill="#0A0E17">
+      <text
+        x="260"
+        y="83"
+        textAnchor="middle"
+        fontSize="10"
+        fontWeight="700"
+        fontFamily="var(--font-sans)"
+        fill="#0A0E17"
+      >
         {lang === 'en' ? 'MLA' : '低秩压缩'}
       </text>
       <text x="260" y="98" textAnchor="middle" fontSize="9" fontFamily="var(--font-mono)" fill="#0A0E17">
@@ -279,7 +313,14 @@ function ReasoningTree({ lang }: { lang: Lang }) {
         stroke="var(--accent-secondary)"
         strokeWidth="1.2"
       />
-      <text x="170" y="40" textAnchor="middle" fontSize="11" fontFamily="var(--font-mono)" fill="var(--plate-ink)">
+      <text
+        x="170"
+        y="40"
+        textAnchor="middle"
+        fontSize="11"
+        fontFamily="var(--font-mono)"
+        fill="var(--plate-ink)"
+      >
         3×?+2=17
       </text>
       {[
@@ -345,7 +386,13 @@ function ReasoningTree({ lang }: { lang: Lang }) {
                   : 'var(--plate-muted)'
             }
           >
-            {node.state === 'pass' ? '+1.0' : node.state === 'fail' ? '0.0' : lang === 'en' ? 'WAIT' : '待验证'}
+            {node.state === 'pass'
+              ? '+1.0'
+              : node.state === 'fail'
+                ? '0.0'
+                : lang === 'en'
+                  ? 'WAIT'
+                  : '待验证'}
           </text>
         </g>
       ))}
@@ -353,10 +400,127 @@ function ReasoningTree({ lang }: { lang: Lang }) {
   );
 }
 
-const plates = [Tokens, Network, Documents, Routing, Cache, Rotation, ReasoningTree];
+const ink = 'var(--plate-ink)';
+const blue = 'var(--accent-primary-ink)';
+const mint = 'var(--accent-tertiary)';
+function SplitText({ lang }: { lang: Lang }) {
+  const labels = lang === 'zh' ? ['小猫', '喜欢', '吃', '鱼'] : ['cat', 'nap'];
+  return (
+    <g textAnchor="middle" fontWeight="600">
+      <text x="170" y="39" fill={ink} fontSize="20">
+        {labels.join('')}
+      </text>
+      {labels.map((label, i) => (
+        <path
+          key={label}
+          d={`M170 50 V68 H${170 + (i - (labels.length - 1) / 2) * 78} V90`}
+          stroke={blue}
+          strokeWidth="1.5"
+        />
+      ))}
+      {labels.map((label, i) => (
+        <g key={i} transform={`translate(${170 + (i - (labels.length - 1) / 2) * 78} 112)`}>
+          <rect
+            x="-35"
+            y="-22"
+            width="70"
+            height="44"
+            fill="var(--plate-surface)"
+            stroke={i === 1 ? mint : blue}
+          />
+          <text y="7" fontSize="18" fill={i === 1 ? mint : ink}>
+            {label}
+          </text>
+        </g>
+      ))}
+    </g>
+  );
+}
+function Coordinates({ lang }: { lang: Lang }) {
+  return (
+    <g>
+      <path
+        d="M55 19 V142 H291 M55 142 L103 58 L152 42 M55 142 L254 107"
+        stroke="var(--plate-line)"
+        strokeWidth="1.6"
+      />
+      <path d="M103 58 L152 42 M103 58 L254 107" stroke={mint} strokeDasharray="4 4" />
+      {[
+        [103, 58],
+        [152, 42],
+        [254, 107],
+      ].map(([x, y], i) => (
+        <g key={i} transform={`translate(${x} ${y})`} fill={i === 2 ? blue : mint}>
+          <circle r="16" opacity=".14" />
+          <circle r="6" />
+          <text y={i === 0 ? 32 : -16} fontWeight="600" fontSize="14" textAnchor="middle" fill={ink}>
+            {(lang === 'zh' ? ['猫', '狗', '汽车'] : ['Cat', 'Dog', 'Car'])[i]}
+          </text>
+        </g>
+      ))}
+    </g>
+  );
+}
+function NightLight() {
+  return (
+    <g>
+      <path d="M60 47 L166 86 L60 125 M166 86 H240" stroke={blue} strokeWidth="2" />
+      <path d="M60 47 Q160 0 260 86" stroke={mint} strokeWidth="1.3" strokeDasharray="4 4" />
+      {[47, 125].map((y) => (
+        <circle key={y} cx="60" cy={y} r="13" fill="var(--plate-surface)" stroke={blue} strokeWidth="2" />
+      ))}
+      <circle cx="166" cy="86" r="25" fill="var(--plate-surface)" stroke={blue} strokeWidth="2" />
+      <text x="166" y="94" fill={ink} textAnchor="middle" fontSize="24">
+        Σ
+      </text>
+      {[41, 29, 17].map((r, i) => (
+        <circle key={r} cx="260" cy="86" r={r} fill="var(--signal-warn)" opacity={[0.1, 0.18, 1][i]} />
+      ))}
+    </g>
+  );
+}
+function DecoderPlate() {
+  return (
+    <g>
+      {[0, 1, 2].map((i) => (
+        <g key={i} transform={`translate(${56 + 25 * i} ${100 - i * 33})`}>
+          <path
+            d="M0 0 L133 -12 L176 23 L43 35 Z"
+            fill="var(--plate-surface)"
+            stroke={i === 2 ? mint : blue}
+            strokeWidth="1.6"
+          />
+          {Array.from({ length: 7 }, (_, j) => (
+            <path
+              key={j}
+              d={`M${23 + 17 * j} ${8 - j * 1.5} l22 18`}
+              stroke={i === 2 ? mint : blue}
+              strokeWidth="9"
+              opacity={j % 2 ? 0.48 : 1}
+            />
+          ))}
+        </g>
+      ))}
+    </g>
+  );
+}
+const plates = {
+  token: SplitText,
+  embedding: Coordinates,
+  neuron: NightLight,
+  transformer: DecoderPlate,
+  generation: Tokens,
+  attention: Network,
+  training: Documents,
+  moe: Routing,
+  mla: Cache,
+  rope: Rotation,
+  rl: ReasoningTree,
+};
 
-export function CourseArt({ index, lang = 'zh' }: { index: number; lang?: Lang }) {
-  const Plate = plates[index] ?? Tokens;
+export function CourseArt({ id, lang = 'zh' }: { id: LessonId; lang?: Lang }) {
+  const Plate = plates[id];
+  const index = useId();
   return (
     <div className="plate">
       <svg viewBox="0 0 340 172" fill="none" aria-hidden="true">
