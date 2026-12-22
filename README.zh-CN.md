@@ -6,7 +6,7 @@
 
 [在线体验](https://keanucn.github.io/Graphia-AI/) · [English](./README.md) · [简体中文](./README.zh-CN.md)
 
-![在线体验](https://img.shields.io/badge/在线体验-GitHub_Pages-4FD1B0?style=flat-square&logo=githubpages&logoColor=0A0E17)
+[![在线体验](https://img.shields.io/badge/在线体验-GitHub_Pages-4FD1B0?style=flat-square&logo=githubpages&logoColor=0A0E17)](https://keanucn.github.io/Graphia-AI/)
 ![React](https://img.shields.io/badge/React-19-0A0E17?style=flat-square&logo=react&logoColor=C8D3E6)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-0A0E17?style=flat-square&logo=typescript&logoColor=5E87E8)
 ![Vite](https://img.shields.io/badge/Vite-8-0A0E17?style=flat-square&logo=vite&logoColor=C8D3E6)
@@ -20,6 +20,8 @@
 **Graphia AI**（图解大语言模型）是一个面向大语言模型底层原理的**交互式可视化学习实验室**。通过可实时调节参数的分步动画，直观拆解从自回归 Token 采样、因果注意力机制，到 MoE 专家路由、MLA 显存压缩、RoPE 旋转位置编码与强化学习思考树（GRPO）的核心机制。
 
 所有实验动画、图表与数学计算均 **100% 在浏览器本地运行**，无需后端服务或任何模型 API 密钥。
+
+> **在线体验：** [https://keanucn.github.io/Graphia-AI/](https://keanucn.github.io/Graphia-AI/) — 打开浏览器即可直接使用，无需本地安装或配置。
 
 <p align="center">
   <img src="./assets/readme/promo-preview.webp" width="100%" alt="Graphia AI 图解大语言模型交互实验室预览" />

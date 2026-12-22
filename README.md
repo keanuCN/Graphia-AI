@@ -6,7 +6,7 @@
 
 [Live Demo](https://keanucn.github.io/Graphia-AI/) · [English](./README.md) · [简体中文](./README.zh-CN.md)
 
-![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-4FD1B0?style=flat-square&logo=githubpages&logoColor=0A0E17)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-4FD1B0?style=flat-square&logo=githubpages&logoColor=0A0E17)](https://keanucn.github.io/Graphia-AI/)
 ![React](https://img.shields.io/badge/React-19-0A0E17?style=flat-square&logo=react&logoColor=C8D3E6)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-0A0E17?style=flat-square&logo=typescript&logoColor=5E87E8)
 ![Vite](https://img.shields.io/badge/Vite-8-0A0E17?style=flat-square&logo=vite&logoColor=C8D3E6)
@@ -20,6 +20,8 @@
 **Graphia AI** (`图解大语言模型`) is a browser-based interactive learning studio that breaks down the core mechanisms of modern Large Language Models—from autoregressive token sampling and causal self-attention to MoE routing, MLA KV-cache compression, RoPE rotary embeddings, and GRPO-style reinforcement reasoning.
 
 Every simulation, animation, and mathematical computation runs **100% locally in the browser** with no backend or API keys required.
+
+> **Live Demo:** [https://keanucn.github.io/Graphia-AI/](https://keanucn.github.io/Graphia-AI/) — open directly in your browser, zero setup required.
 
 <p align="center">
   <img src="./assets/readme/promo-preview.webp" width="100%" alt="Graphia AI interactive LLM lab preview" />
